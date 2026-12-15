@@ -170,9 +170,11 @@ export function BasicInformation({
         ? editData.availableDistricts
         : [],
 
-      availableDealers: Array.isArray(editData.availableDealers)
-        ? editData.availableDealers
-        : [],
+      dealerName: editData.dealerName ?? "",
+      dealerMobile: editData.dealerMobile ?? "",
+      dealerEmail: editData.dealerEmail ?? "",
+      dealerGstNo: editData.dealerGstNo ?? "",
+      dealerAddress: editData.dealerAddress ?? "",
 
       stockStatus: editData.stockStatus ?? "",
 
@@ -224,7 +226,11 @@ export function BasicInformation({
         customColorCode: data.customColorCode,
         availableStates: data.availableStates,
         availableDistricts: data.availableDistricts,
-        availableDealers: data.availableDealers,
+        dealerName: data.dealerName,
+        dealerMobile: data.dealerMobile,
+        dealerEmail: data.dealerEmail,
+        dealerGstNo: data.dealerGstNo,
+        dealerAddress: data.dealerAddress,
         stockStatus: data.stockStatus,
         seoTitle: data.seoTitle,
         seoUrl: data.seoUrl,
@@ -242,7 +248,10 @@ export function BasicInformation({
         );
       } else {
         // CREATE — sirf tab jab genuinely naya record ban raha ho
-        const res = await apiHelper.post("/vendoradmin/website-variants", payload);
+        const res = await apiHelper.post(
+          "/vendoradmin/website-variants",
+          payload,
+        );
         const newVariantId = res.data.id;
         setWebsiteVariantId(String(newVariantId));
       }
@@ -444,9 +453,7 @@ export function BasicInformation({
                     onChange={(e) => field.onChange(e.target.checked)}
                     className="text-primary-600 h-4 w-4 rounded border-gray-300"
                   />
-                  <span className="text-sm font-medium">
-                     Upcoming Tractor
-                  </span>
+                  <span className="text-sm font-medium">Upcoming Tractor</span>
                 </label>
               )}
             />
@@ -653,26 +660,25 @@ export function BasicInformation({
             />
           </div>
           <Controller
-  name="driveType"
-  control={control}
-  render={({ field }) => (
-    <Combobox
-      data={driveTypeOptions}
-      value={
-        driveTypeOptions.find(
-          (item) => item.value === field.value
-        ) || null
-      }
-      displayField="label"
-      placeholder="Select Drive Type"
-      label="Drive Type"
-      error={errors.driveType?.message}
-      onChange={(option: any) => {
-        field.onChange(option?.value ?? "");
-      }}
-    />
-  )}
-/>
+            name="driveType"
+            control={control}
+            render={({ field }) => (
+              <Combobox
+                data={driveTypeOptions}
+                value={
+                  driveTypeOptions.find((item) => item.value === field.value) ||
+                  null
+                }
+                displayField="label"
+                placeholder="Select Drive Type"
+                label="Drive Type"
+                error={errors.driveType?.message}
+                onChange={(option: any) => {
+                  field.onChange(option?.value ?? "");
+                }}
+              />
+            )}
+          />
         </div>
 
         {/* Short Description */}
@@ -801,24 +807,26 @@ export function BasicInformation({
             Select where this tractor is available
           </p>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {/* Country */}
             <div>
-              <label className="mb-1 inline-block">Country</label>
               <Controller
                 name="country"
                 control={control}
                 render={({ field }) => (
-                  <Select
-                    options={countryOptions}
-                    classNamePrefix="react-select"
-                    styles={customSelectStyles}
+                  <Combobox
+                    data={countryOptions}
+                    displayField="label"
+                    searchFields={["label"]}
                     placeholder="Search Country"
+                    label="Country"
                     value={
                       countryOptions.find(
                         (option) => option.value === field.value,
                       ) || null
                     }
-                    onChange={(selected) => {
+                    error={errors.country?.message}
+                    onChange={(selected: any) => {
                       field.onChange(selected?.value || "");
                       setCountry(selected?.value || "");
                       setState("");
@@ -827,31 +835,30 @@ export function BasicInformation({
                   />
                 )}
               />
-              {errors.country && (
-                <p className="text-error dark:text-error-lighter mt-1 text-xs">
-                  {errors.country.message}
-                </p>
-              )}
             </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium">
-                Available States <span className="text-red-500">*</span>
-              </label>
+
+            {/* Available States */}
+            <div className={!country ? "pointer-events-none opacity-60" : ""}>
               <Controller
                 name="availableStates"
                 control={control}
                 render={({ field }) => (
-                  <Select
-                    options={stateOptions}
-                    isMulti
-                    styles={customSelectStyles}
-                    classNamePrefix="react-select"
+                  <Combobox
+                    data={stateOptions}
+                    displayField="label"
+                    searchFields={["label"]}
                     placeholder="Search State"
-                    isDisabled={!country}
+                    label={
+                      <span>
+                        Available States <span className="text-red-500">*</span>
+                      </span>
+                    }
+                    multiple
                     value={stateOptions.filter((option) =>
                       field.value?.includes(option.value),
                     )}
-                    onChange={(selected: any) => {
+                    error={errors.availableStates?.message}
+                    onChange={(selected: any[]) => {
                       field.onChange(
                         selected?.map((item: any) => item.value) || [],
                       );
@@ -859,75 +866,34 @@ export function BasicInformation({
                   />
                 )}
               />
-
-              {/* <p className="mt-1 text-xs text-gray-400">
-                Hold Ctrl/Cmd to select multiple
-              </p> */}
-
-              {errors?.availableStates && (
-                <p className="text-error dark:text-error-lighter mt-1 text-xs">
-                  {errors.availableStates.message}
-                </p>
-              )}
             </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium">
-                Available Districts <span className="text-red-500">*</span>
-              </label>
+            {/* Available Districts */}
+            <div
+              className={
+                !selectedStates.length ? "pointer-events-none opacity-60" : ""
+              }
+            >
               <Controller
                 name="availableDistricts"
                 control={control}
                 render={({ field }) => (
-                  <Select
-                    options={cityOptions}
-                    isMulti
-                    styles={customSelectStyles}
-                    classNamePrefix="react-select"
+                  <Combobox
+                    data={cityOptions}
+                    displayField="label"
+                    searchFields={["label"]}
                     placeholder="Search District"
-                    isDisabled={!selectedStates.length}
+                    label={
+                      <span>
+                        Available Districts{" "}
+                        <span className="text-red-500">*</span>
+                      </span>
+                    }
+                    multiple
                     value={cityOptions.filter((option) =>
                       field.value?.includes(option.value),
                     )}
-                    onChange={(selected: any) => {
-                      field.onChange(
-                        selected?.map((item: any) => item.value) || [],
-                      );
-                    }}
-                  />
-                )}
-              />
-
-              {/* <p className="mt-1 text-xs text-gray-400">
-                Hold Ctrl/Cmd to select multiple
-              </p> */}
-
-              {errors?.availableDistricts && (
-                <p className="text-error dark:text-error-lighter mt-1 text-xs">
-                  {errors.availableDistricts.message}
-                </p>
-              )}
-            </div>
-
-            <div>
-              {/* <label className="mb-1 block text-sm font-medium">
-                {" "}
-                Available Dealers <span className="text-red-500">*</span>{" "}
-              </label> */}
-              <Controller
-                name="availableDealers"
-                control={control}
-                render={({ field }) => (
-                  <Combobox
-                    data={dealerOptions}
-                    value={dealerOptions.filter((option: any) =>
-                      field.value?.includes(option.value),
-                    )}
-                    displayField="label"
-                    placeholder="Search Dealers"
-                    label="Available Dealers"
-                    multiple
-                    error={errors.availableDealers?.message}
+                    error={errors.availableDistricts?.message}
                     onChange={(selected: any[]) => {
                       field.onChange(
                         selected?.map((item: any) => item.value) || [],
@@ -959,6 +925,49 @@ export function BasicInformation({
                     }}
                   />
                 )}
+              />
+            </div>
+          </div>
+          <h4 className="mt-8 mb-4 text-base font-semibold">Dealer Details</h4>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Input
+              {...register("dealerName")}
+              label="Dealer Name *"
+              placeholder="Enter dealer name"
+              error={errors?.dealerName?.message}
+            />
+
+            <Input
+              {...register("dealerMobile")}
+              label="Mobile Number *"
+              type="tel"
+              inputMode="numeric"
+              placeholder="Enter mobile number"
+              error={errors?.dealerMobile?.message}
+            />
+
+            <Input
+              {...register("dealerEmail")}
+              label="Email *"
+              type="email"
+              placeholder="Enter email"
+              error={errors?.dealerEmail?.message}
+            />
+
+            <Input
+              {...register("dealerGstNo")}
+              label="GST No. (Optional)"
+              placeholder="Enter GST number"
+              error={errors?.dealerGstNo?.message}
+            />
+
+            <div className="md:col-span-2 lg:col-span-4">
+              <Textarea
+                {...register("dealerAddress")}
+                label="Address *"
+                placeholder="Enter dealer address"
+                rows={3}
+                error={errors?.dealerAddress?.message}
               />
             </div>
           </div>
