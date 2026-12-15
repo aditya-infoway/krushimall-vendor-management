@@ -2,7 +2,11 @@ import { useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import ExcelJS from "exceljs";
 import { toast } from "sonner";
-import { ArrowUpTrayIcon, ArrowDownTrayIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import {
+  ArrowUpTrayIcon,
+  ArrowDownTrayIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
 import apiHelper from "@/utils/apiHelper";
 import { Button } from "@/components/ui";
 
@@ -10,75 +14,147 @@ import { Button } from "@/components/ui";
 /* paste: const SAMPLE_DATA: Record<string, any> = { ... };  */
 const TEMPLATE_HEADERS: string[] = [
   // Basic
-  "Category", "Brand", "Model", "Model Year", "Variant",
-  "Product Name", "Product Code", "SKU Code", "Launch Year",
-  "Tractor Status", "Drive Type", "Short Description",
-  "Highlight 1", "Highlight 2", "Highlight 3", "Highlight 4", "Highlight 5",
-  "Red", "Blue", "Green", "Orange", "Black", "White",
-  "Custom Color", "Custom Color Name", "Custom Color Code", "Upcoming",
-  "Available States", "Available Districts", "Available Dealers", "Stock Status",
-  "SEO Title", "SEO URL", "Meta Description", "Keywords",
+  "Category",
+  "Brand",
+  "Model",
+  "Model Year",
+  "Variant",
+  "Product Name",
+  "Product Code",
+  "SKU Code",
+  "Launch Year",
+  "Tractor Status",
+  "Drive Type",
+  "Short Description",
+  "Highlight 1",
+  "Highlight 2",
+  "Highlight 3",
+  "Highlight 4",
+  "Highlight 5",
+  "Red",
+  "Blue",
+  "Green",
+  "Orange",
+  "Black",
+  "White",
+  "Custom Color",
+  "Custom Color Name",
+  "Custom Color Code",
+  "Upcoming",
+  "SEO Title",
+  "SEO URL",
+  "Meta Description",
+  "Keywords",
   // Engine
-  "Engine Type", "Fuel Type", "Horse Power", "Number of Cylinders", "Cubic Capacity",
-  "Rated RPM", "Aspirated Type", "Emission Norms", "Cooling System", "Air Filter Type",
-  "Maximum Torque", "Torque RPM", "Torque Backup", "Engine Condition",
+  "Engine Type",
+  "Fuel Type",
+  "Horse Power",
+  "Number of Cylinders",
+  "Cubic Capacity",
+  "Rated RPM",
+  "Aspirated Type",
+  "Emission Norms",
+  "Cooling System",
+  "Air Filter Type",
+  "Maximum Torque",
+  "Torque RPM",
+  "Torque Backup",
+  "Engine Condition",
   // Transmission
-  "Clutch Type", "Forward Gears", "Reverse Gears", "Gear Type", "Transmission Type",
-  "PTO HP", "PTO RPM", "PTO Type", "PTO Position",
-  "Creeper Gears", "Shuttle Shift", "Side Shift Gear", "Power Shuttle",
-  "Hi Lo Gears", "Multi Speed PTO", "Reverse PTO", "Super Reducer",
+  "Clutch Type",
+  "Forward Gears",
+  "Reverse Gears",
+  "Gear Type",
+  "Transmission Type",
+  "PTO HP",
+  "PTO RPM",
+  "PTO Type",
+  "PTO Position",
+  "Creeper Gears",
+  "Shuttle Shift",
+  "Side Shift Gear",
+  "Power Shuttle",
+  "Hi Lo Gears",
+  "Multi Speed PTO",
+  "Reverse PTO",
+  "Super Reducer",
   // Hydraulic
-  "Lifting Capacity", "Lifting Capacity At 610mm", "Hydraulic Type",
-  "ADDC", "Position Control", "Draft Control", "Control Type",
-  "Remote Valve Type", "Number of Remote Valves", "Three Point Linkage",
-  "Linkage Category", "Top Link", "Draft Sensitivity",
-  "External Hydraulic Cylinder", "Self Levelling", "Quick Hitch",
-  "Down Position Control", "Load Sensing", "Flow Control", "Return To Depth", "Transport Lock",
+  "Lifting Capacity",
+  "Lifting Capacity At 610mm",
+  "Hydraulic Type",
+  "ADDC",
+  "Position Control",
+  "Draft Control",
+  "Control Type",
+  "Remote Valve Type",
+  "Number of Remote Valves",
+  "Three Point Linkage",
+  "Linkage Category",
+  "Top Link",
+  "Draft Sensitivity",
+  "External Hydraulic Cylinder",
+  "Self Levelling",
+  "Quick Hitch",
+  "Down Position Control",
+  "Load Sensing",
+  "Flow Control",
+  "Return To Depth",
+  "Transport Lock",
   // Pricing
-  "Ex-Showroom Price", "On-Road Price", "Currency", "GST (%)",
-  "TCS Applicable", "TCS (%)", "Finance Available", "EMI Available",
-  "Down Payment", "Offer Price", "Negotiable", "Exchange Offer",
+  // "Ex-Showroom Price", "On-Road Price", "Currency", "GST (%)",
+  // "TCS Applicable", "TCS (%)", "Finance Available", "EMI Available",
+  // "Down Payment", "Offer Price", "Negotiable", "Exchange Offer",
   // Location
-  "Country", "State", "District", "Taluka", "City", "Pincode", "Landmark", "Full Address",
+  "Country",
+  "State",
+  "District",
+  "Taluka",
+  "City",
+  "Pincode",
+  "Landmark",
+  "Full Address",
 ];
 
 const SAMPLE_DATA: Record<string, any> = {
   // Basic (names DB master data se exactly match hone chahiye)
-  "Category": "Tractors",
-  "Brand": "Eicher",
-  "Model": "EICHER 551",
+  Category: "Tractors",
+  Brand: "Eicher",
+  Model: "EICHER 551",
   "Model Year": "2024",
-  "Variant": "EICHER 551 SUPER",
+  Variant: "EICHER 551 SUPER",
   "Product Name": "Eicher 551 Super Tractor",
   "Product Code": "EICHER551-2026",
   "SKU Code": "ECH-551-SUPER-26",
   "Launch Year": "2026",
   "Tractor Status": "Available",
   "Drive Type": "2WD",
-  "Short Description": "Eicher 551 49 HP tractor with powerful diesel engine and modern agricultural features.",
+  "Short Description":
+    "Eicher 551 49 HP tractor with powerful diesel engine and modern agricultural features.",
   "Highlight 1": "49 HP Powerful Engine",
   "Highlight 2": "3 Cylinder Diesel Engine",
   "Highlight 3": "2100 kg Hydraulic Lift",
   "Highlight 4": "Power Steering",
   "Highlight 5": "Oil Immersed Brakes",
-  "Red": "Yes",
-  "Blue": "Yes",
-  "Green": "No",
-  "Orange": "No",
-  "Black": "Yes",
-  "White": "Yes",
+  Red: "Yes",
+  Blue: "Yes",
+  Green: "No",
+  Orange: "No",
+  Black: "Yes",
+  White: "Yes",
   "Custom Color": "Yes",
   "Custom Color Name": "Royal Blue",
   "Custom Color Code": "#1E40AF",
-  "Upcoming": "No",
+  Upcoming: "No",
   "Available States": "Gujarat, Maharashtra, Rajasthan",
   "Available Districts": "Ahmedabad, Surat, Rajkot, Nashik",
   "Available Dealers": "Krushi Mall Dealer Network",
   "Stock Status": "In Stock",
   "SEO Title": "Eicher 551 Tractor Price, Features and Specifications",
   "SEO URL": "eicher-551-tractor",
-  "Meta Description": "Buy Eicher 551 tractor with 49 HP engine, 3 cylinders, 3300 cc engine and powerful hydraulic lifting capacity.",
-  "Keywords": "Eicher 551, Eicher tractor, 49 HP tractor, 2WD tractor, agricultural tractor",
+  "Meta Description":
+    "Buy Eicher 551 tractor with 49 HP engine, 3 cylinders, 3300 cc engine and powerful hydraulic lifting capacity.",
+  Keywords:
+    "Eicher 551, Eicher tractor, 49 HP tractor, 2WD tractor, agricultural tractor",
 
   // Engine
   "Engine Type": "Diesel Engine",
@@ -119,7 +195,7 @@ const SAMPLE_DATA: Record<string, any> = {
   "Lifting Capacity": 2100,
   "Lifting Capacity At 610mm": 1800,
   "Hydraulic Type": "Open Centre Hydraulic",
-  "ADDC": "Yes",
+  ADDC: "Yes",
   "Position Control": "Yes",
   "Draft Control": "Yes",
   "Control Type": "Draft and Position Control",
@@ -141,7 +217,7 @@ const SAMPLE_DATA: Record<string, any> = {
   // Pricing
   "Ex-Showroom Price": 750000,
   "On-Road Price": 875000,
-  "Currency": "INR",
+  Currency: "INR",
   "GST (%)": 12,
   "TCS Applicable": "No",
   "TCS (%)": 0,
@@ -149,17 +225,17 @@ const SAMPLE_DATA: Record<string, any> = {
   "EMI Available": "Yes",
   "Down Payment": 150000,
   "Offer Price": 725000,
-  "Negotiable": "Yes",
+  Negotiable: "Yes",
   "Exchange Offer": "Yes",
 
   // Location
-  "Country": "India",
-  "State": "Gujarat",
-  "District": "Ahmedabad",
-  "Taluka": "Daskroi",
-  "City": "Ahmedabad",
-  "Pincode": "380001",
-  "Landmark": "Krushi Mall Showroom",
+  Country: "India",
+  State: "Gujarat",
+  District: "Ahmedabad",
+  Taluka: "Daskroi",
+  City: "Ahmedabad",
+  Pincode: "380001",
+  Landmark: "Krushi Mall Showroom",
   "Full Address": "Krushi Mall Showroom, Ahmedabad, Gujarat, India - 380001",
 };
 
@@ -169,7 +245,11 @@ type Props = {
   onImported?: () => void;
 };
 
-export default function ImportWebsiteVariantsModal({ open, onClose, onImported }: Props) {
+export default function ImportWebsiteVariantsModal({
+  open,
+  onClose,
+  onImported,
+}: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState("");
   const [rows, setRows] = useState<any[]>([]);
@@ -249,13 +329,21 @@ export default function ImportWebsiteVariantsModal({ open, onClose, onImported }
       setLoading(true);
 
       const CHUNK = 100;
-      const total = { created: 0, failed: 0, errors: [] as any[], ignoredColumns: [] as string[] };
+      const total = {
+        created: 0,
+        failed: 0,
+        errors: [] as any[],
+        ignoredColumns: [] as string[],
+      };
 
       for (let start = 0; start < rows.length; start += CHUNK) {
         const chunk = rows.slice(start, start + CHUNK);
-        const res: any = await apiHelper.post("/vendoradmin/website-variants/import", {
-          rows: chunk,
-        });
+        const res: any = await apiHelper.post(
+          "/vendoradmin/website-variants/import",
+          {
+            rows: chunk,
+          },
+        );
         const body = res?.data;
         const data = body?.data ?? body;
 
@@ -303,7 +391,11 @@ export default function ImportWebsiteVariantsModal({ open, onClose, onImported }
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
             Import Website Variants
           </h2>
-          <button type="button" onClick={handleClose} className="text-gray-400 hover:text-gray-600 cursor-pointer">
+          <button
+            type="button"
+            onClick={handleClose}
+            className="cursor-pointer text-gray-400 hover:text-gray-600"
+          >
             <XMarkIcon className="size-5" />
           </button>
         </div>
@@ -312,7 +404,7 @@ export default function ImportWebsiteVariantsModal({ open, onClose, onImported }
           <button
             type="button"
             onClick={downloadTemplate}
-            className="text-primary-600 flex items-center gap-2 text-sm font-medium hover:underline cursor-pointer"
+            className="text-primary-600 flex cursor-pointer items-center gap-2 text-sm font-medium hover:underline"
           >
             <ArrowDownTrayIcon className="size-4" />
             Download sample template
@@ -321,7 +413,9 @@ export default function ImportWebsiteVariantsModal({ open, onClose, onImported }
           <label className="dark:border-dark-500 hover:border-primary-500 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gray-300 px-4 py-8 text-center">
             <ArrowUpTrayIcon className="size-8 text-gray-400" />
             <span className="text-sm text-gray-700 dark:text-gray-300">
-              {fileName ? `${fileName} (${rows.length} rows)` : "Select an Excel / CSV file"}
+              {fileName
+                ? `${fileName} (${rows.length} rows)`
+                : "Select an Excel / CSV file"}
             </span>
             <input
               ref={inputRef}
@@ -346,9 +440,15 @@ export default function ImportWebsiteVariantsModal({ open, onClose, onImported }
                 </thead>
                 <tbody>
                   {rows.slice(0, 5).map((r, i) => (
-                    <tr key={i} className="dark:border-dark-600 border-t border-gray-100">
+                    <tr
+                      key={i}
+                      className="dark:border-dark-600 border-t border-gray-100"
+                    >
                       {previewHeaders.map((h) => (
-                        <td key={h} className="px-3 py-2 text-gray-600 dark:text-gray-300">
+                        <td
+                          key={h}
+                          className="px-3 py-2 text-gray-600 dark:text-gray-300"
+                        >
                           {String(r[h])}
                         </td>
                       ))}
@@ -356,7 +456,9 @@ export default function ImportWebsiteVariantsModal({ open, onClose, onImported }
                   ))}
                 </tbody>
               </table>
-              <p className="px-3 py-2 text-xs text-gray-500">Preview: first 5 rows</p>
+              <p className="px-3 py-2 text-xs text-gray-500">
+                Preview: first 5 rows
+              </p>
             </div>
           )}
 
@@ -369,7 +471,9 @@ export default function ImportWebsiteVariantsModal({ open, onClose, onImported }
               {result.ignoredColumns?.length > 0 && (
                 <p className="text-amber-600">
                   These columns were skipped:{" "}
-                  <span className="font-medium">{result.ignoredColumns.join(", ")}</span>
+                  <span className="font-medium">
+                    {result.ignoredColumns.join(", ")}
+                  </span>
                 </p>
               )}
 
