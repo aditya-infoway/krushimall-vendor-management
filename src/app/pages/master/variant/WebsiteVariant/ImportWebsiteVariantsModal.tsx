@@ -145,9 +145,8 @@ const SAMPLE_DATA: Record<string, any> = {
   "Custom Color Name": "Royal Blue",
   "Custom Color Code": "#1E40AF",
   Upcoming: "No",
-  "Available States": "Gujarat, Maharashtra, Rajasthan",
-  "Available Districts": "Ahmedabad, Surat, Rajkot, Nashik",
-  "Available Dealers": "Krushi Mall Dealer Network",
+
+
   "Stock Status": "In Stock",
   "SEO Title": "Eicher 551 Tractor Price, Features and Specifications",
   "SEO URL": "eicher-551-tractor",
@@ -214,19 +213,7 @@ const SAMPLE_DATA: Record<string, any> = {
   "Return To Depth": "Yes",
   "Transport Lock": "Yes",
 
-  // Pricing
-  "Ex-Showroom Price": 750000,
-  "On-Road Price": 875000,
-  Currency: "INR",
-  "GST (%)": 12,
-  "TCS Applicable": "No",
-  "TCS (%)": 0,
-  "Finance Available": "Yes",
-  "EMI Available": "Yes",
-  "Down Payment": 150000,
-  "Offer Price": 725000,
-  Negotiable: "Yes",
-  "Exchange Offer": "Yes",
+  
 
   // Location
   Country: "India",
