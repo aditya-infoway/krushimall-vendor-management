@@ -30,6 +30,8 @@ import { Button, Checkbox } from "@/components/ui";
 import { Table, THead, TBody, Tr, Th, Td } from "@/components/ui/Table";
 import { Combobox } from "@/components/shared/form/Combobox";
 
+const API_BASE = "/vendoradmin/master";
+
 type WebsiteVariantType = {
   id: number;
   category?: { id: number; categoryName: string };
@@ -98,7 +100,7 @@ export default function WebsiteVariantList() {
 
   const getCategories = async () => {
     try {
-      const res = await apiHelper.get("/category");
+      const res = await apiHelper.get(`${API_BASE}/category`);
       const data = res?.data || res;
 
       setCategories(
@@ -114,7 +116,7 @@ export default function WebsiteVariantList() {
 
   const getBrands = async () => {
     try {
-      const res = await apiHelper.get("/brand");
+    const res = await apiHelper.get(`${API_BASE}/brand`);
       const data = res?.data || res;
 
       setBrands(
@@ -131,7 +133,7 @@ export default function WebsiteVariantList() {
 
   const getModels = async () => {
     try {
-      const res = await apiHelper.get("/model");
+      const res = await apiHelper.get(`${API_BASE}/model`);
       const data = res?.data || res;
 
       setModels(
@@ -148,7 +150,7 @@ export default function WebsiteVariantList() {
 
   const getModelYears = async () => {
     try {
-      const res = await apiHelper.get("/model-year");
+      const res = await apiHelper.get(`${API_BASE}/model-year`);
       const data = res?.data || res;
 
       setModelYears(
@@ -398,6 +400,28 @@ export default function WebsiteVariantList() {
       console.error("Toggle failed:", error);
       fetchVariants(); // reload old data if API fails
     }
+  };
+
+  // Smart pagination: returns page numbers with "..." for skipped ranges
+  const getPageNumbers = (
+    current: number,
+    total: number,
+  ): (number | "...")[] => {
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+
+    const pages: (number | "...")[] = [];
+
+    if (current <= 4) {
+      pages.push(1, 2, 3, 4, 5, "...", total);
+    } else if (current >= total - 3) {
+      pages.push(1, "...", total - 4, total - 3, total - 2, total - 1, total);
+    } else {
+      pages.push(1, "...", current - 1, current, current + 1, "...", total);
+    }
+
+    return pages;
   };
 
   return (
@@ -871,8 +895,15 @@ export default function WebsiteVariantList() {
                   <ChevronLeftIcon className="size-4" />
                 </button>
 
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                  (page) => (
+                {getPageNumbers(currentPage, totalPages).map((page, idx) =>
+                  page === "..." ? (
+                    <span
+                      key={`ellipsis-${idx}`}
+                      className="inline-flex size-8 items-center justify-center text-sm font-medium text-gray-400"
+                    >
+                      ...
+                    </span>
+                  ) : (
                     <button
                       key={page}
                       type="button"
@@ -902,10 +933,10 @@ export default function WebsiteVariantList() {
             </div>
 
             {/* Column 3: Stats Summary */}
-            <div className="order-3 flex items-center justify-center text-sm text-gray-500 select-none md:w-1/3 md:justify-end dark:text-gray-400">
-              <span>
-                {indexOfFirstItem + 1} - {Math.min(indexOfLastItem, totalItems)}{" "}
-                of {totalItems} entries
+            <div className="order-3 flex min-w-0 items-center justify-center text-sm text-gray-500 select-none md:w-1/3 md:justify-end dark:text-gray-400">
+              <span className="truncate">
+                {totalItems === 0 ? 0 : indexOfFirstItem + 1} -{" "}
+                {Math.min(indexOfLastItem, totalItems)} of {totalItems} entries
               </span>
             </div>
           </div>

@@ -85,10 +85,32 @@ availableDistricts: Yup.array()
   .of(Yup.string())
   .min(1, "Please select at least one district"),
 
-availableDealers: Yup.array()
-  .ensure()
-  .of(Yup.string())
-  .min(1, "Please select at least one dealer"),
+dealerName: Yup.string().trim().required("Dealer Name is required"),
+
+dealerMobile: Yup.string()
+  .trim()
+  .required("Mobile Number is required")
+  .matches(/^[6-9]\d{9}$/, "Enter a valid 10 digit mobile number"),
+
+dealerEmail: Yup.string()
+  .trim()
+  .email("Enter a valid email")
+  .required("Email is required"),
+
+dealerGstNo: Yup.string()
+  .trim()
+  .nullable()
+  .test(
+    "valid-gst",
+    "Enter a valid GST number",
+    (value) =>
+      !value ||
+      /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(
+        value.toUpperCase(),
+      ),
+  ),
+
+dealerAddress: Yup.string().trim().required("Address is required"),
   stockStatus: Yup.string().trim().required("Stock Status Required"),
   
   // SEO Details
@@ -377,7 +399,11 @@ showCustomColor?: boolean;
   // Dealer Availability
  availableStates: string[];
 availableDistricts: string[];
-availableDealers: string[];
+dealerName: string;
+dealerMobile: string;
+dealerEmail: string;
+dealerGstNo?: string | null;
+dealerAddress: string;
   stockStatus: string;
   
   // SEO Details

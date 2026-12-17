@@ -102,6 +102,47 @@ const protectedRoutes: RouteObject = {
             },
 
             {
+              path: "tractor/category",
+              lazy: async () => ({
+                Component: (await import("@/app/pages/master/tractor/category"))
+                  .default,
+              }),
+            },
+
+            {
+              path: "tractor/brand",
+              lazy: async () => ({
+                Component: (await import("@/app/pages/master/tractor/brand"))
+                  .default,
+              }),
+            },
+
+            {
+              path: "tractor/model",
+              lazy: async () => ({
+                Component: (await import("@/app/pages/master/tractor/model"))
+                  .default,
+              }),
+            },
+
+            {
+              path: "tractor/modelyear",
+              lazy: async () => ({
+                Component: (
+                  await import("@/app/pages/master/tractor/modelyear")
+                ).default,
+              }),
+            },
+
+            {
+              path: "tractor/colour",
+              lazy: async () => ({
+                Component: (await import("@/app/pages/master/tractor/colour"))
+                  .default,
+              }),
+            },
+
+            {
               path: "variant",
               children: [
                 {
@@ -165,13 +206,16 @@ const protectedRoutes: RouteObject = {
             {
               path: "product",
               lazy: async () => ({
-                Component: (await import("@/app/pages/productmaster/product")).default,
+                Component: (await import("@/app/pages/productmaster/product"))
+                  .default,
               }),
             },
             {
               path: "add-product",
               lazy: async () => ({
-                Component: (await import("@/app/pages/productmaster/createproduct")).default,
+                Component: (
+                  await import("@/app/pages/productmaster/createproduct")
+                ).default,
               }),
             },
           ],

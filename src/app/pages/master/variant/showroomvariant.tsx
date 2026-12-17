@@ -11,7 +11,7 @@ import {
 } from "@headlessui/react";
 import { Fragment, useState, useEffect, useRef } from "react";
 import { RiFileExcel2Fill, RiFilePdfFill } from "react-icons/ri";
-import { useForm, useWatch ,Controller } from "react-hook-form";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import {
   XMarkIcon,
   PencilSquareIcon,
@@ -34,6 +34,11 @@ import { Combobox } from "@/components/shared/form/Combobox";
 import { Button, Checkbox, Input } from "@/components/ui";
 import { Table, THead, TBody, Tr, Th, Td } from "@/components/ui/Table";
 import { Listbox } from "@/components/shared/form/StyledListbox";
+
+const API_BASE = "/vendoradmin/master";
+const SHOWROOM_VARIANT_API = `${API_BASE}/showroom-variant`;
+const VARIANT_API = `${API_BASE}/variant`;
+const MODEL_API = `${API_BASE}/model`;
 
 // ─── Types ───────────────────────────────────────────────────────────
 type Accessory = {
@@ -247,10 +252,10 @@ export default function ShowroomVariantPage() {
       modelId: number;
     }[]
   >([]);
-  
+
   const getCreateVariants = async () => {
     try {
-      const response = await apiHelper.get("/variant");
+      const response = await apiHelper.get(VARIANT_API);
 
       const data = response?.data || response;
 
@@ -270,7 +275,7 @@ export default function ShowroomVariantPage() {
   const getVariants = async () => {
     try {
       setLoading(true);
-      const response = await apiHelper.get("/showroom-variant");
+      const response = await apiHelper.get(SHOWROOM_VARIANT_API);
       let data = response?.data || response;
       if (!Array.isArray(data)) data = [];
       setVariants(data);
@@ -286,7 +291,7 @@ export default function ShowroomVariantPage() {
 
   const getModels = async () => {
     try {
-      const response = await apiHelper.get("/model");
+      const response = await apiHelper.get(MODEL_API);
       const data = response?.data || response;
       setModels(
         (Array.isArray(data) ? data : []).map((item: any) => ({
@@ -592,7 +597,9 @@ export default function ShowroomVariantPage() {
     try {
       if (isBulkDelete) {
         await Promise.all(
-          selectedIds.map((id) => apiHelper.delete(`/showroom-variant/${id}`)),
+          selectedIds.map((id) =>
+            apiHelper.delete(`${SHOWROOM_VARIANT_API}/${id}`),
+          ),
         );
         toast.success(
           `${selectedIds.length} showroom variants deleted successfully!`,
@@ -606,7 +613,7 @@ export default function ShowroomVariantPage() {
         await apiHelper.delete(`/showroom-variant/${deleteTargetId}`);
         toast.success("Showroom variant deleted successfully!");
         await getVariants();
-        setSelectedIds((prev) => prev.filter((id) => id !== deleteTargetId));
+        await apiHelper.delete(`${SHOWROOM_VARIANT_API}/${deleteTargetId}`);
         setDeleteTargetId(null);
         setConfirmState("success");
       }
@@ -731,10 +738,10 @@ export default function ShowroomVariantPage() {
       };
 
       if (editId !== null) {
-        await apiHelper.put(`/showroom-variant/${editId}`, payload);
+        await apiHelper.put(`${SHOWROOM_VARIANT_API}/${editId}`, payload);
         toast.success("Showroom variant updated successfully!");
       } else {
-        await apiHelper.post("/showroom-variant", payload);
+        await apiHelper.post(SHOWROOM_VARIANT_API, payload);
         toast.success("Showroom variant created successfully!");
       }
 
@@ -755,17 +762,17 @@ export default function ShowroomVariantPage() {
     console.log(errors);
   }, [errors]);
 
- const filteredData = variants.filter((item) => {
-  const matchesSearch =
-    item.variantName?.toLowerCase().includes(search.toLowerCase()) ||
-    item.model?.toLowerCase().includes(search.toLowerCase());
-  const matchesModel =
-    selectedModelFilter === "All" || item.model === selectedModelFilter;
-  const matchesVariant =
-    selectedVariantFilter === "All" ||
-    item.variantName === selectedVariantFilter; // NEW
-  return matchesSearch && matchesModel && matchesVariant;
-});
+  const filteredData = variants.filter((item) => {
+    const matchesSearch =
+      item.variantName?.toLowerCase().includes(search.toLowerCase()) ||
+      item.model?.toLowerCase().includes(search.toLowerCase());
+    const matchesModel =
+      selectedModelFilter === "All" || item.model === selectedModelFilter;
+    const matchesVariant =
+      selectedVariantFilter === "All" ||
+      item.variantName === selectedVariantFilter; // NEW
+    return matchesSearch && matchesModel && matchesVariant;
+  });
 
   const totalItems = filteredData.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
@@ -778,20 +785,20 @@ export default function ShowroomVariantPage() {
     { id: "All", name: "All Models" },
     ...models.map((m) => ({ id: m.name, name: m.name })),
   ];
-const variantFilterOptions = [
-  { id: "All", name: "All Variants" },
-  ...Array.from(
-    new Set(
-      variants
-        .filter(
-          (v) =>
-            selectedModelFilter === "All" || v.model === selectedModelFilter,
-        )
-        .map((v) => v.variantName)
-        .filter(Boolean),
-    ),
-  ).map((name) => ({ id: name, name })),
-];
+  const variantFilterOptions = [
+    { id: "All", name: "All Variants" },
+    ...Array.from(
+      new Set(
+        variants
+          .filter(
+            (v) =>
+              selectedModelFilter === "All" || v.model === selectedModelFilter,
+          )
+          .map((v) => v.variantName)
+          .filter(Boolean),
+      ),
+    ).map((name) => ({ id: name, name })),
+  ];
   const isAllPageSelected =
     currentItems.length > 0 &&
     currentItems.every((item) => selectedIds.includes(item.id));
@@ -840,49 +847,50 @@ const variantFilterOptions = [
       {/* Filters - Only Model filter */}
       {/* Filters - Only Model filter */}
       {showFilterBar && (
-  <div className="dark:bg-dark-700 dark:border-dark-500 rounded-xl border border-gray-200 bg-white p-4">
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div className="flex flex-col gap-1">
-        <span className="dark:text-dark-200 text-sm font-medium text-gray-700">
-          Filter by Model
-        </span>
-        <Listbox
-          data={modelFilterOptions}
-          value={
-            modelFilterOptions.find((o) => o.id === selectedModelFilter) ||
-            modelFilterOptions[0]
-          }
-          onChange={(opt: any) => {
-            setSelectedModelFilter(opt.id);
-            setSelectedVariantFilter("All"); // reset variant when model changes
-            setCurrentPage(1);
-          }}
-          displayField="name"
-        />
-      </div>
+        <div className="dark:bg-dark-700 dark:border-dark-500 rounded-xl border border-gray-200 bg-white p-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1">
+              <span className="dark:text-dark-200 text-sm font-medium text-gray-700">
+                Filter by Model
+              </span>
+              <Listbox
+                data={modelFilterOptions}
+                value={
+                  modelFilterOptions.find(
+                    (o) => o.id === selectedModelFilter,
+                  ) || modelFilterOptions[0]
+                }
+                onChange={(opt: any) => {
+                  setSelectedModelFilter(opt.id);
+                  setSelectedVariantFilter("All"); // reset variant when model changes
+                  setCurrentPage(1);
+                }}
+                displayField="name"
+              />
+            </div>
 
-      {/* NEW: Variant filter, dependent on selected model */}
-      <div className="flex flex-col gap-1">
-        <span className="dark:text-dark-200 text-sm font-medium text-gray-700">
-          Filter by Variant
-        </span>
-        <Listbox
-          data={variantFilterOptions}
-          value={
-            variantFilterOptions.find(
-              (o) => o.id === selectedVariantFilter,
-            ) || variantFilterOptions[0]
-          }
-          onChange={(opt: any) => {
-            setSelectedVariantFilter(opt.id);
-            setCurrentPage(1);
-          }}
-          displayField="name"
-        />
-      </div>
-    </div>
-  </div>
-)}
+            {/* NEW: Variant filter, dependent on selected model */}
+            <div className="flex flex-col gap-1">
+              <span className="dark:text-dark-200 text-sm font-medium text-gray-700">
+                Filter by Variant
+              </span>
+              <Listbox
+                data={variantFilterOptions}
+                value={
+                  variantFilterOptions.find(
+                    (o) => o.id === selectedVariantFilter,
+                  ) || variantFilterOptions[0]
+                }
+                onChange={(opt: any) => {
+                  setSelectedVariantFilter(opt.id);
+                  setCurrentPage(1);
+                }}
+                displayField="name"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Table - Removed Status column */}
       <div className="dark:bg-dark-800 dark:border-dark-700 rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -1136,38 +1144,38 @@ const variantFilterOptions = [
                       Model
                     </span>
                     <div className="w-full">
-                     <Controller
-  name="modelId"
-  control={control}
-  rules={{
-    validate: (value) =>
-      value && Number(value) > 0 || "Model is required",
-  }}
-  render={({ field, fieldState }) => (
-    <Combobox
-      data={modelOptions}
-      value={
-        modelOptions.find(
-          (option) => String(option.id) === String(field.value)
-        ) || null
-      }
-      error={fieldState.error?.message}
-      displayField="name"
-      placeholder="Search or select model"
-      onChange={(option: any) => {
-        if (!option) return;
+                      <Controller
+                        name="modelId"
+                        control={control}
+                        rules={{
+                          validate: (value) =>
+                            (value && Number(value) > 0) || "Model is required",
+                        }}
+                        render={({ field, fieldState }) => (
+                          <Combobox
+                            data={modelOptions}
+                            value={
+                              modelOptions.find(
+                                (option) =>
+                                  String(option.id) === String(field.value),
+                              ) || null
+                            }
+                            error={fieldState.error?.message}
+                            displayField="name"
+                            placeholder="Search or select model"
+                            onChange={(option: any) => {
+                              if (!option) return;
 
-        field.onChange(option.id);
+                              field.onChange(option.id);
 
-        setValue("modelName", option.name);
+                              setValue("modelName", option.name);
 
-        setValue("variantId", "");
-        setValue("variantName", "");
-      }}
-    />
-  )}
-/>
-                    
+                              setValue("variantId", "");
+                              setValue("variantName", "");
+                            }}
+                          />
+                        )}
+                      />
                     </div>
                   </div>
 
@@ -1179,38 +1187,38 @@ const variantFilterOptions = [
                     </label>
 
                     <Controller
-  name="variantId"
-  control={control}
-  rules={{
-    validate: (value) =>
-      value && Number(value) > 0 || "Variant is required",
-  }}
-  render={({ field, fieldState }) => (
-    <Combobox
-      data={filteredVariantOptions}
-      value={
-        filteredVariantOptions.find(
-          (option) => String(option.id) === String(field.value)
-        ) || null
-      }
-      error={fieldState.error?.message}
-      displayField="name"
-      placeholder={
-        selectedModelId
-          ? "Search or select variant"
-          : "Select model first"
-      }
-      onChange={(option: any) => {
-        if (!option) return;
+                      name="variantId"
+                      control={control}
+                      rules={{
+                        validate: (value) =>
+                          (value && Number(value) > 0) || "Variant is required",
+                      }}
+                      render={({ field, fieldState }) => (
+                        <Combobox
+                          data={filteredVariantOptions}
+                          value={
+                            filteredVariantOptions.find(
+                              (option) =>
+                                String(option.id) === String(field.value),
+                            ) || null
+                          }
+                          error={fieldState.error?.message}
+                          displayField="name"
+                          placeholder={
+                            selectedModelId
+                              ? "Search or select variant"
+                              : "Select model first"
+                          }
+                          onChange={(option: any) => {
+                            if (!option) return;
 
-        field.onChange(option.id);
+                            field.onChange(option.id);
 
-        setValue("variantName", option.name);
-      }}
-    />
-  )}
-/>
-                 
+                            setValue("variantName", option.name);
+                          }}
+                        />
+                      )}
+                    />
                   </div>
                   {/* Pur Price + Tax */}
                   <div className="grid grid-cols-2 gap-4">
