@@ -242,7 +242,10 @@ export function BasicInformation({
         );
       } else {
         // CREATE — sirf tab jab genuinely naya record ban raha ho
-        const res = await apiHelper.post("/vendoradmin/website-variants", payload);
+        const res = await apiHelper.post(
+          "/vendoradmin/website-variants",
+          payload,
+        );
         const newVariantId = res.data.id;
         setWebsiteVariantId(String(newVariantId));
       }
@@ -408,14 +411,15 @@ export function BasicInformation({
 
   const loadMasters = async () => {
     try {
+      const API_BASE = "/vendoradmin/master";
+
       const [categoryRes, brandRes, modelRes, modelYearRes, variantRes] =
         await Promise.all([
-          apiHelper.get("/category"),
-
-          apiHelper.get("/brand"),
-          apiHelper.get("/model"),
-          apiHelper.get("/model-year"),
-          apiHelper.get("/variant"),
+          apiHelper.get(`${API_BASE}/category`),
+          apiHelper.get(`${API_BASE}/brand`),
+          apiHelper.get(`${API_BASE}/model`),
+          apiHelper.get(`${API_BASE}/model-year`),
+          apiHelper.get(`${API_BASE}/variant`),
         ]);
 
       setCategories(categoryRes.data || categoryRes);
@@ -444,9 +448,7 @@ export function BasicInformation({
                     onChange={(e) => field.onChange(e.target.checked)}
                     className="text-primary-600 h-4 w-4 rounded border-gray-300"
                   />
-                  <span className="text-sm font-medium">
-                     Upcoming Tractor
-                  </span>
+                  <span className="text-sm font-medium">Upcoming Tractor</span>
                 </label>
               )}
             />
@@ -653,26 +655,25 @@ export function BasicInformation({
             />
           </div>
           <Controller
-  name="driveType"
-  control={control}
-  render={({ field }) => (
-    <Combobox
-      data={driveTypeOptions}
-      value={
-        driveTypeOptions.find(
-          (item) => item.value === field.value
-        ) || null
-      }
-      displayField="label"
-      placeholder="Select Drive Type"
-      label="Drive Type"
-      error={errors.driveType?.message}
-      onChange={(option: any) => {
-        field.onChange(option?.value ?? "");
-      }}
-    />
-  )}
-/>
+            name="driveType"
+            control={control}
+            render={({ field }) => (
+              <Combobox
+                data={driveTypeOptions}
+                value={
+                  driveTypeOptions.find((item) => item.value === field.value) ||
+                  null
+                }
+                displayField="label"
+                placeholder="Select Drive Type"
+                label="Drive Type"
+                error={errors.driveType?.message}
+                onChange={(option: any) => {
+                  field.onChange(option?.value ?? "");
+                }}
+              />
+            )}
+          />
         </div>
 
         {/* Short Description */}

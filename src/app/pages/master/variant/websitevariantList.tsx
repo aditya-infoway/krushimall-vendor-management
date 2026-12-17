@@ -30,6 +30,8 @@ import { Button, Checkbox } from "@/components/ui";
 import { Table, THead, TBody, Tr, Th, Td } from "@/components/ui/Table";
 import { Combobox } from "@/components/shared/form/Combobox";
 
+const API_BASE = "/vendoradmin/master";
+
 type WebsiteVariantType = {
   id: number;
   category?: { id: number; categoryName: string };
@@ -98,7 +100,7 @@ export default function WebsiteVariantList() {
 
   const getCategories = async () => {
     try {
-      const res = await apiHelper.get("/category");
+      const res = await apiHelper.get(`${API_BASE}/category`);
       const data = res?.data || res;
 
       setCategories(
@@ -114,7 +116,7 @@ export default function WebsiteVariantList() {
 
   const getBrands = async () => {
     try {
-      const res = await apiHelper.get("/brand");
+    const res = await apiHelper.get(`${API_BASE}/brand`);
       const data = res?.data || res;
 
       setBrands(
@@ -131,7 +133,7 @@ export default function WebsiteVariantList() {
 
   const getModels = async () => {
     try {
-      const res = await apiHelper.get("/model");
+      const res = await apiHelper.get(`${API_BASE}/model`);
       const data = res?.data || res;
 
       setModels(
@@ -148,7 +150,7 @@ export default function WebsiteVariantList() {
 
   const getModelYears = async () => {
     try {
-      const res = await apiHelper.get("/model-year");
+      const res = await apiHelper.get(`${API_BASE}/model-year`);
       const data = res?.data || res;
 
       setModelYears(
