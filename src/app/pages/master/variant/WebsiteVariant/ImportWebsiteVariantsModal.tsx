@@ -10,10 +10,28 @@ import {
 import apiHelper from "@/utils/apiHelper";
 import { Button } from "@/components/ui";
 
-/* paste: const TEMPLATE_HEADERS = [ ... ];  */
-/* paste: const SAMPLE_DATA: Record<string, any> = { ... };  */
+// ============================================================
+// MASTER TYPE
+// ============================================================
+type MasterRow = {
+  category: string;
+  brand: string;
+  model: string;
+  modelYear?: string;
+  variant?: string;
+};
+
+const MAX_ROWS = 1000;
+
+const uniqSorted = (arr: string[]) =>
+  Array.from(new Set(arr.filter(Boolean))).sort((a, b) =>
+    a.localeCompare(b),
+  );
+
+// ============================================================
+// TEMPLATE HEADERS
+// ============================================================
 const TEMPLATE_HEADERS: string[] = [
-  // Basic
   "Category",
   "Brand",
   "Model",
@@ -45,7 +63,6 @@ const TEMPLATE_HEADERS: string[] = [
   "SEO URL",
   "Meta Description",
   "Keywords",
-  // Engine
   "Engine Type",
   "Fuel Type",
   "Horse Power",
@@ -60,7 +77,6 @@ const TEMPLATE_HEADERS: string[] = [
   "Torque RPM",
   "Torque Backup",
   "Engine Condition",
-  // Transmission
   "Clutch Type",
   "Forward Gears",
   "Reverse Gears",
@@ -78,7 +94,6 @@ const TEMPLATE_HEADERS: string[] = [
   "Multi Speed PTO",
   "Reverse PTO",
   "Super Reducer",
-  // Hydraulic
   "Lifting Capacity",
   "Lifting Capacity At 610mm",
   "Hydraulic Type",
@@ -100,11 +115,6 @@ const TEMPLATE_HEADERS: string[] = [
   "Flow Control",
   "Return To Depth",
   "Transport Lock",
-  // Pricing
-  // "Ex-Showroom Price", "On-Road Price", "Currency", "GST (%)",
-  // "TCS Applicable", "TCS (%)", "Finance Available", "EMI Available",
-  // "Down Payment", "Offer Price", "Negotiable", "Exchange Offer",
-  // Location
   "Country",
   "State",
   "District",
@@ -115,8 +125,256 @@ const TEMPLATE_HEADERS: string[] = [
   "Full Address",
 ];
 
+// ============================================================
+// YES/NO + ENUM DROPDOWNS
+// ============================================================
+const YES_NO_HEADERS = [
+  "Red",
+  "Blue",
+  "Green",
+  "Orange",
+  "Black",
+  "White",
+  "Custom Color",
+  "Upcoming",
+  "Creeper Gears",
+  "Shuttle Shift",
+  "Side Shift Gear",
+  "Power Shuttle",
+  "Hi Lo Gears",
+  "Multi Speed PTO",
+  "Reverse PTO",
+  "Super Reducer",
+  "ADDC",
+  "Position Control",
+  "Draft Control",
+  "External Hydraulic Cylinder",
+  "Self Levelling",
+  "Quick Hitch",
+  "Down Position Control",
+  "Load Sensing",
+  "Flow Control",
+  "Return To Depth",
+  "Transport Lock",
+];
+
+const ENUM_DROPDOWNS: Record<string, string[]> = {
+  "Tractor Status": ["Available", "Sold", "Pending", "Upcoming"],
+  "Drive Type": ["2WD", "4WD"],
+  "Engine Type": ["Diesel Engine", "Petrol Engine", "Electric"],
+  "Fuel Type": ["Diesel", "Petrol", "CNG", "Electric"],
+  "Aspirated Type": ["Naturally Aspirated", "Turbocharged", "Intercooled"],
+  "Emission Norms": ["BS-III", "BS-IV", "BS-VI"],
+  "Cooling System": ["Water Cooled", "Air Cooled", "Oil Cooled"],
+  "Air Filter Type": ["Dry Type", "Oil Bath", "Dry + Oil"],
+  "Engine Condition": ["New", "Rebuilt", "Used"],
+  "Clutch Type": ["Single Clutch", "Dual Clutch", "Wet Clutch", "Dry Clutch"],
+  "Gear Type": [
+    "Sliding Mesh",
+    "Constant Mesh",
+    "Synchromesh",
+    "Partial Constant Mesh",
+  ],
+  "Transmission Type": ["Manual", "Automatic", "Side Shift", "Center Shift"],
+  "PTO Type": [
+    "Live PTO",
+    "Independent PTO",
+    "Continuous PTO",
+    "Transmission PTO",
+  ],
+  "PTO Position": ["Rear", "Mid", "Front"],
+  "Hydraulic Type": ["Open Centre Hydraulic", "Closed Centre Hydraulic"],
+  "Control Type": [
+    "Draft Control",
+    "Position Control",
+    "Draft and Position Control",
+  ],
+  "Remote Valve Type": ["Spool Valve", "Lever Valve", "Joystick Valve"],
+  "Linkage Category": ["CAT-1", "CAT-2", "CAT-3"],
+  "Top Link": ["Fixed", "Adjustable"],
+  "Draft Sensitivity": ["Fixed", "Adjustable"],
+};
+
+// ============================================================
+// BUILD MASTER FROM getImportOptions RESPONSE
+// ============================================================
+const buildMaster = (opt: any): MasterRow[] => {
+  const rows: MasterRow[] = [];
+  if (!opt) return rows;
+
+  const brands: [string, string][] = opt.brands || [];
+  const models: [string, string][] = opt.models || [];
+  const years: [string, string][] = opt.modelYears || [];
+  const variants: [string, string][] = opt.variants || [];
+
+  for (const [cat, brand] of brands) {
+    const brandModels = models.filter(([b]) => b === brand);
+
+    if (brandModels.length === 0) {
+      rows.push({ category: cat, brand, model: "" });
+      continue;
+    }
+
+    for (const [, model] of brandModels) {
+      const modelYears = years.filter(([m]) => m === model);
+
+      if (modelYears.length === 0) {
+        rows.push({ category: cat, brand, model });
+        continue;
+      }
+
+      for (const [, year] of modelYears) {
+        const yearVariants = variants.filter(([y]) => y === year);
+
+        if (yearVariants.length === 0) {
+          rows.push({ category: cat, brand, model, modelYear: year });
+          continue;
+        }
+
+        for (const [, variant] of yearVariants) {
+          rows.push({
+            category: cat,
+            brand,
+            model,
+            modelYear: year,
+            variant,
+          });
+        }
+      }
+    }
+  }
+
+  return rows;
+};
+
+// ============================================================
+// ADD EXCEL DROPDOWNS (Dependent + Static)
+// ============================================================
+const addDropdowns = (
+  wb: ExcelJS.Workbook,
+  ws: ExcelJS.Worksheet,
+  master: MasterRow[],
+) => {
+  const colOf = (h: string) =>
+    ws.getColumn(TEMPLATE_HEADERS.indexOf(h) + 1).letter;
+
+  const setList = (header: string, formula: string) => {
+    if (TEMPLATE_HEADERS.indexOf(header) < 0) return;
+    const L = colOf(header);
+    for (let r = 2; r <= MAX_ROWS; r++) {
+      ws.getCell(`${L}${r}`).dataValidation = {
+        type: "list",
+        allowBlank: true,
+        formulae: [formula.replace(/\{r\}/g, String(r))],
+        showErrorMessage: true,
+        errorTitle: "Invalid value",
+        error: "Please select a value from the dropdown",
+      };
+    }
+  };
+
+  // Static dropdowns
+  Object.entries(ENUM_DROPDOWNS).forEach(([h, opts]) =>
+    setList(h, `"${opts.join(",")}"`),
+  );
+  YES_NO_HEADERS.forEach((h) => setList(h, `"Yes,No"`));
+
+  if (!master.length) return;
+
+  const lists = wb.addWorksheet("Lists", { state: "veryHidden" });
+
+  const cats = uniqSorted(master.map((m) => m.category));
+  const brandPairs = uniqSorted(
+    master.map((m) => `${m.category}|${m.brand}`),
+  );
+  const modelPairs = uniqSorted(
+    master
+      .filter((m) => m.model)
+      .map((m) => `${m.category}|${m.brand}|${m.model}`),
+  );
+  const yearPairs = uniqSorted(
+    master
+      .filter((m) => m.modelYear)
+      .map((m) => `${m.category}|${m.brand}|${m.model}|${m.modelYear}`),
+  );
+  const variantPairs = uniqSorted(
+    master
+      .filter((m) => m.variant)
+      .map(
+        (m) =>
+          `${m.category}|${m.brand}|${m.model}|${m.modelYear ?? ""}|${m.variant}`,
+      ),
+  );
+
+  // A: category
+  cats.forEach((c, i) => (lists.getCell(`A${i + 1}`).value = c));
+
+  // C: category, D: brand
+  brandPairs.forEach((k, i) => {
+    const [c, b] = k.split("|");
+    lists.getCell(`C${i + 1}`).value = c;
+    lists.getCell(`D${i + 1}`).value = b;
+  });
+
+  // E: category|brand, F: model
+  modelPairs.forEach((k, i) => {
+    const [c, b, m] = k.split("|");
+    lists.getCell(`E${i + 1}`).value = `${c}|${b}`;
+    lists.getCell(`F${i + 1}`).value = m;
+  });
+
+  // G: category|brand|model, H: modelYear
+  yearPairs.forEach((k, i) => {
+    const [c, b, m, y] = k.split("|");
+    lists.getCell(`G${i + 1}`).value = `${c}|${b}|${m}`;
+    lists.getCell(`H${i + 1}`).value = y;
+  });
+
+  // I: category|brand|model|modelYear, J: variant
+  variantPairs.forEach((k, i) => {
+    const [c, b, m, y, v] = k.split("|");
+    lists.getCell(`I${i + 1}`).value = `${c}|${b}|${m}|${y}`;
+    lists.getCell(`J${i + 1}`).value = v;
+  });
+
+  const nC = cats.length;
+  const nB = brandPairs.length;
+  const nM = Math.max(modelPairs.length, 1);
+  const nY = Math.max(yearPairs.length, 1);
+  const nV = Math.max(variantPairs.length, 1);
+
+  const cC = colOf("Category");
+  const cB = colOf("Brand");
+  const cM = colOf("Model");
+  const cY = colOf("Model Year");
+
+  setList("Category", `Lists!$A$1:$A$${nC}`);
+
+  setList(
+    "Brand",
+    `OFFSET(Lists!$D$1,MATCH($${cC}{r},Lists!$C$1:$C$${nB},0)-1,0,COUNTIF(Lists!$C$1:$C$${nB},$${cC}{r}),1)`,
+  );
+
+  setList(
+    "Model",
+    `OFFSET(Lists!$F$1,MATCH($${cC}{r}&"|"&$${cB}{r},Lists!$E$1:$E$${nM},0)-1,0,COUNTIF(Lists!$E$1:$E$${nM},$${cC}{r}&"|"&$${cB}{r}),1)`,
+  );
+
+  setList(
+    "Model Year",
+    `OFFSET(Lists!$H$1,MATCH($${cC}{r}&"|"&$${cB}{r}&"|"&$${cM}{r},Lists!$G$1:$G$${nY},0)-1,0,COUNTIF(Lists!$G$1:$G$${nY},$${cC}{r}&"|"&$${cB}{r}&"|"&$${cM}{r}),1)`,
+  );
+
+  setList(
+    "Variant",
+    `OFFSET(Lists!$J$1,MATCH($${cC}{r}&"|"&$${cB}{r}&"|"&$${cM}{r}&"|"&$${cY}{r},Lists!$I$1:$I$${nV},0)-1,0,COUNTIF(Lists!$I$1:$I$${nV},$${cC}{r}&"|"&$${cB}{r}&"|"&$${cM}{r}&"|"&$${cY}{r}),1)`,
+  );
+};
+
+// ============================================================
+// SAMPLE DATA
+// ============================================================
 const SAMPLE_DATA: Record<string, any> = {
-  // Basic (names DB master data se exactly match hone chahiye)
   Category: "Tractors",
   Brand: "Eicher",
   Model: "EICHER 551",
@@ -145,8 +403,6 @@ const SAMPLE_DATA: Record<string, any> = {
   "Custom Color Name": "Royal Blue",
   "Custom Color Code": "#1E40AF",
   Upcoming: "No",
-
-
   "Stock Status": "In Stock",
   "SEO Title": "Eicher 551 Tractor Price, Features and Specifications",
   "SEO URL": "eicher-551-tractor",
@@ -154,8 +410,6 @@ const SAMPLE_DATA: Record<string, any> = {
     "Buy Eicher 551 tractor with 49 HP engine, 3 cylinders, 3300 cc engine and powerful hydraulic lifting capacity.",
   Keywords:
     "Eicher 551, Eicher tractor, 49 HP tractor, 2WD tractor, agricultural tractor",
-
-  // Engine
   "Engine Type": "Diesel Engine",
   "Fuel Type": "Diesel",
   "Horse Power": 49,
@@ -170,8 +424,6 @@ const SAMPLE_DATA: Record<string, any> = {
   "Torque RPM": "1400 RPM",
   "Torque Backup": "20%",
   "Engine Condition": "New",
-
-  // Transmission
   "Clutch Type": "Dual Clutch",
   "Forward Gears": 8,
   "Reverse Gears": 2,
@@ -189,8 +441,6 @@ const SAMPLE_DATA: Record<string, any> = {
   "Multi Speed PTO": "Yes",
   "Reverse PTO": "Yes",
   "Super Reducer": "No",
-
-  // Hydraulic
   "Lifting Capacity": 2100,
   "Lifting Capacity At 610mm": 1800,
   "Hydraulic Type": "Open Centre Hydraulic",
@@ -212,10 +462,6 @@ const SAMPLE_DATA: Record<string, any> = {
   "Flow Control": "Yes",
   "Return To Depth": "Yes",
   "Transport Lock": "Yes",
-
-  
-
-  // Location
   Country: "India",
   State: "Gujarat",
   District: "Ahmedabad",
@@ -257,14 +503,32 @@ export default function ImportWebsiteVariantsModal({
     onClose();
   };
 
+  // ─── Template with Dynamic Dropdowns ──────────────────────
   const downloadTemplate = async () => {
     try {
+      let master: MasterRow[] = [];
+      try {
+        const res: any = await apiHelper.get(
+          "/vendoradmin/website-variants/import-options",
+        );
+        const body = res?.data;
+        const opt = body?.data ?? body;
+        master = buildMaster(opt);
+      } catch (e) {
+        console.error("Import options load failed", e);
+        toast.warning(
+          "Master options could not be loaded. Downloading template without dropdowns.",
+        );
+      }
+
       const wb = new ExcelJS.Workbook();
       const ws = wb.addWorksheet("Products");
-
       ws.columns = TEMPLATE_HEADERS.map((h) => ({ header: h, width: 20 }));
       ws.addRow(TEMPLATE_HEADERS.map((h) => SAMPLE_DATA[h] ?? ""));
       ws.getRow(1).font = { bold: true };
+      ws.views = [{ state: "frozen", ySplit: 1 }];
+
+      addDropdowns(wb, ws, master);
 
       const buf = await wb.xlsx.writeBuffer();
       const blob = new Blob([buf], {
@@ -310,6 +574,7 @@ export default function ImportWebsiteVariantsModal({
     }
   };
 
+  // ─── Import via Vendor Admin Endpoint ─────────────────────
   const handleImport = async () => {
     if (!rows.length) return;
     try {
@@ -327,16 +592,13 @@ export default function ImportWebsiteVariantsModal({
         const chunk = rows.slice(start, start + CHUNK);
         const res: any = await apiHelper.post(
           "/vendoradmin/website-variants/import",
-          {
-            rows: chunk,
-          },
+          { rows: chunk },
         );
         const body = res?.data;
         const data = body?.data ?? body;
 
         total.created += data.created || 0;
         total.failed += data.failed || 0;
-        // row number original Excel row ke hisaab se adjust karo
         (data.errors || []).forEach((er: any) =>
           total.errors.push({ row: er.row + start, message: er.message }),
         );
@@ -352,11 +614,11 @@ export default function ImportWebsiteVariantsModal({
         onImported?.();
 
         if (total.failed === 0) {
-          // sab rows import ho gayi -> modal band kar do
           handleClose();
         } else {
-          // kuch rows fail hui -> modal khula rakho taaki errors dikh sakein
-          toast.warning(`${total.failed} rows failed. Details modal me dekho.`);
+          toast.warning(
+            `${total.failed} rows failed. Please check the details.`,
+          );
         }
       } else {
         toast.error("No products were imported");
@@ -394,7 +656,7 @@ export default function ImportWebsiteVariantsModal({
             className="text-primary-600 flex cursor-pointer items-center gap-2 text-sm font-medium hover:underline"
           >
             <ArrowDownTrayIcon className="size-4" />
-            Download sample template
+            Download sample template (with dynamic dropdowns)
           </button>
 
           <label className="dark:border-dark-500 hover:border-primary-500 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gray-300 px-4 py-8 text-center">
