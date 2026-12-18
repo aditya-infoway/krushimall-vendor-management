@@ -25,6 +25,7 @@ import {
   TbTransfer,
   TbBook2,
   TbReportMoney,
+    TbWorld,  
 } from "react-icons/tb";
 
 import DashboardsIcon from "@/assets/dualicons/dashboards.svg?react";
@@ -33,6 +34,7 @@ import SettingIcon from "@/assets/dualicons/setting.svg?react";
 
 export const navigationIcons: Record<string, ElementType> = {
   dashboards: DashboardsIcon,
+    web: TbWorld,  
     logout: ArrowLeftStartOnRectangleIcon,
   user: TbBriefcase,
   settings: SettingIcon,

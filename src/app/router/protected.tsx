@@ -869,7 +869,24 @@ const protectedRoutes: RouteObject = {
             },
           ],
         },
-
+        {
+          path: "web",
+          children: [
+            {
+              path: "contact-messages",
+              lazy: async () => ({
+                Component: (await import("@/app/pages/web/ContactMessages"))
+                  .default,
+              }),
+            },
+            {
+              path: "reviews",
+              lazy: async () => ({
+                Component: (await import("@/app/pages/web/Reviews")).default,
+              }),
+            },
+          ],
+        },
         {
           path: "settings",
           lazy: async () => ({
