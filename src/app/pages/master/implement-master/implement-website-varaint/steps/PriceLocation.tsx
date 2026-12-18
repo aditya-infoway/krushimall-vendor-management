@@ -86,6 +86,7 @@ interface PriceLocationProps {
   isEdit?: boolean;
   isEditMode?: boolean;
   equipmentVariantId?: string | null;
+  implementVariantId?: string | null;
   editData?: any;
 }
 
