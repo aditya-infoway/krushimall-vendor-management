@@ -190,14 +190,90 @@ const protectedRoutes: RouteObject = {
                   }),
                 },
               ],
-            }, //   {
-            //   path: "showroomvariant",
-            //   lazy: async () => ({
-            //     Component: (
-            //       await import("@/app/pages/master/variant/showroomvariant")
-            //     ).default,
-            //   }),
-            // },
+            },
+
+            {
+              path: "implement-master/implementcategory",
+              lazy: async () => ({
+                Component: (
+                  await import("@/app/pages/master/implement-master/implementcategory")
+                ).default,
+              }),
+            },
+
+            {
+              path: "implement-master/implementbrand",
+              lazy: async () => ({
+                Component: (
+                  await import("@/app/pages/master/implement-master/implementbrand")
+                ).default,
+              }),
+            },
+
+            {
+              path: "implement-master/implementmodel",
+              lazy: async () => ({
+                Component: (
+                  await import("@/app/pages/master/implement-master/implementmodel")
+                ).default,
+              }),
+            },
+
+            {
+              path: "implement-master/variant",
+              lazy: async () => ({
+                Component: (
+                  await import("@/app/pages/master/implement-master/variant")
+                ).default,
+              }),
+            },
+
+            {
+              path: "implement-master/implementvariant",
+              lazy: async () => ({
+                Component: (
+                  await import("@/app/pages/master/implement-master/implementvariant")
+                ).default,
+              }),
+            },
+            {
+              path: "implement-master/implementcolour",
+              lazy: async () => ({
+                Component: (
+                  await import("@/app/pages/master/implement-master/implementcolour")
+                ).default,
+              }),
+            },
+            {
+              path: "implement-master/createimplement",
+              lazy: async () => ({
+                Component: (
+                  await import("@/app/pages/master/implement-master/createimplement")
+                ).default,
+              }),
+            },
+
+            {
+              path: "implement-master/implementwebsitevariantList",
+              children: [
+                {
+                  index: true,
+                  lazy: async () => ({
+                    Component: (
+                      await import("@/app/pages/master/implement-master/implementwebsitevariantList")
+                    ).default,
+                  }),
+                },
+                {
+                  path: "create",
+                  lazy: async () => ({
+                    Component: (
+                      await import("@/app/pages/master/implement-master/implement-website-varaint/index")
+                    ).default,
+                  }),
+                },
+              ],
+            },
           ],
         },
         {
