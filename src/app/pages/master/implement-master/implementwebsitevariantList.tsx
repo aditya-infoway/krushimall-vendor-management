@@ -343,7 +343,7 @@ export default function ImplementWebsiteVariantList() {
 
   // ─── CRUD handlers ───────────────────────────────────────────────────
   const handleEdit = (item: ImplementWebsiteVariantType) => {
-    navigate(`/implement/implement-website-varaint/create?id=${item.id}`);
+    navigate(`/master/implement-master/implementwebsitevariantList/create?id=${item.id}`);
   };
 
   const handleDelete = (id: number) => {

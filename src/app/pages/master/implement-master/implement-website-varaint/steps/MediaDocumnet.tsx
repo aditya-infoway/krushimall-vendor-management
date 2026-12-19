@@ -19,7 +19,7 @@ import apiHelper from "@/utils/apiHelper";
 // ⚠️ Apne backend ke hisaab se yahin badlo
 // ----------------------------------------------------------------------
 const API = {
-  base: "/equipmentVariant",
+  base: "/vendoradmin/master/implement-website-variant",
 };
 
 // Images — schema ke mandatory + optional (10 exact, screenshot jaisa)
@@ -28,7 +28,7 @@ const imageUploads = [
   { key: "leftView", label: "Left View", required: true },
   { key: "rightView", label: "Right View", required: true },
   { key: "rearView", label: "Rear View", required: true },
-  { key: "mainImplement", label: "Main Equipment", required: true },
+{ key: "mainEquipment", label: "Main Equipment", required: true },
   { key: "workingMechanism", label: "Working Mechanism", required: true },
   { key: "controlPanel", label: "Control Panel", required: true },
   { key: "serialNumberImage", label: "Serial Number", required: true },

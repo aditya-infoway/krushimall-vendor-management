@@ -7,6 +7,12 @@ export const master: NavigationTree = {
   icon: "master",
   path: "/master",
   childs: [
+    // ───────── Product ─────────
+    {
+      id: "product-label",
+      type: "title",
+      title: "Product",
+    },
     {
       id: "category",
       type: "item",
@@ -32,146 +38,124 @@ export const master: NavigationTree = {
       path: "/master/brand",
     },
 
-    // {
-    //   id: "year",
-    //   type: "item",
-    //   title: "Year",
-    //   path: "/master/year",
-
-    // },
-    //  {
-    //   id: "color",
-    //   type: "item",
-    //   title: "Colour",
-    //   path: "/master/color",
-
-    // },
-
+    // ───────── Tractor ─────────
+    { id: "divider-tractor", type: "divider" },
     {
-      id: "tractor",
-      type: "collapse",
+      id: "tractor-label",
+      type: "title",
       title: "Tractor",
-      path: "/master/tractor",
-      icon: "tractor",
-      childs: [
-        {
-          id: "tractorcategory",
-          type: "item",
-          title: "Category",
-          path: "/master/tractor/category",
-        },
-        {
-          id: "tractorbrand",
-          type: "item",
-          title: "Brand",
-          path: "/master/tractor/brand",
-        },
-        {
-          id: "tractormodel",
-          type: "item",
-          title: "Model",
-          path: "/master/tractor/model",
-        },
-        {
-          id: "tractoryear",
-          type: "item",
-          title: "Year",
-          path: "/master/tractor/modelyear",
-        },
-        {
-          id: "tractoryear",
-          type: "item",
-          title: "Colour",
-          path: "/master/tractor/colour",
-        },
-      ],
+    },
+    {
+      id: "tractorcategory",
+      type: "item",
+      title: "Category",
+      path: "/master/tractor/category",
+    },
+    {
+      id: "tractorbrand",
+      type: "item",
+      title: "Brand",
+      path: "/master/tractor/brand",
+    },
+    {
+      id: "tractormodel",
+      type: "item",
+      title: "Model",
+      path: "/master/tractor/model",
+    },
+    {
+      id: "tractoryear",
+      type: "item",
+      title: "Year",
+      path: "/master/tractor/modelyear",
+    },
+    {
+      id: "tractorcolour",
+      type: "item",
+      title: "Colour",
+      path: "/master/tractor/colour",
     },
 
-    // Dropdown
+    // ───────── Variant ─────────
+    { id: "divider-variant", type: "divider" },
     {
-      id: "variant",
-      type: "collapse",
+      id: "variant-label",
+      type: "title",
       title: "Variant",
-      path: "/master/variant",
-      icon: "variant",
-      childs: [
-        {
-          id: "createvariant",
-          type: "item",
-          title: "Create Variant",
-          path: "/master/variant/create",
-        },
-        {
-          id: "websitevariant",
-          type: "item",
-          title: "Website Variant",
-          path: "/master/variant/website",
-        },
-        {
-          id: "showroomvariant",
-          type: "item",
-          title: "Showroom Variant",
-          path: "/master/variant/showroom",
-        },
-      ],
+    },
+    {
+      id: "createvariant",
+      type: "item",
+      title: "Create Variant",
+      path: "/master/variant/create",
+    },
+    {
+      id: "websitevariant",
+      type: "item",
+      title: "Website Variant",
+      path: "/master/variant/website",
+    },
+    {
+      id: "showroomvariant",
+      type: "item",
+      title: "Showroom Variant",
+      path: "/master/variant/showroom",
     },
 
+    // ───────── Implement ─────────
+    { id: "divider-implement", type: "divider" },
     {
-      id: "implement",
-      type: "collapse",
+      id: "implement-label",
+      type: "title",
       title: "Implement",
-      path: "/master/implement-master",
-      icon: "variant",
-      childs: [
-        {
-          id: "implementcategory",
-          type: "item",
-          title: "Category",
-          path: "/master/implement-master/implementcategory",
-        },
-        {
-          id: "implementbrand",
-          type: "item",
-          title: "Brand",
-          path: "/master/implement-master/implementbrand",
-        },
-        {
-          id: "implementmodel",
-          type: "item",
-          title: "Model",
-          path: "/master/implement-master/implementmodel",
-        },
-        {
-          id: "variant",
-          type: "item",
-          title: "Variant",
-          path: "/master/implement-master/variant",
-        },
-        {
-          id: "implementvariant",
-          type: "item",
-          title: "Implement Variant",
-          path: "/master/implement-master/implementvariant",
-        },
-        {
-          id: "implementcolour",
-          type: "item",
-          title: "Colour",
-          path: "/master/implement-master/implementcolour",
-        },
-        {
-          id: "createimplement",
-          type: "item",
-          title: "Create Implement",
-          path: "/master/implement-master/createimplement",
-        },
-        {
-          id: "implementwebsitevariantList",
-          type: "item",
-          title: "Implement Website Variant",
-          path: "/master/implement-master/implementwebsitevariantList",
-        },
-      ],
+    },
+    {
+      id: "implementcategory",
+      type: "item",
+      title: "Category",
+      path: "/master/implement-master/implementcategory",
+    },
+    {
+      id: "implementbrand",
+      type: "item",
+      title: "Brand",
+      path: "/master/implement-master/implementbrand",
+    },
+    {
+      id: "implementmodel",
+      type: "item",
+      title: "Model",
+      path: "/master/implement-master/implementmodel",
+    },
+    {
+      id: "implementbasevariant",
+      type: "item",
+      title: "Variant",
+      path: "/master/implement-master/variant",
+    },
+    {
+      id: "implementvariant",
+      type: "item",
+      title: "Implement Variant",
+      path: "/master/implement-master/implementvariant",
+    },
+    {
+      id: "implementcolour",
+      type: "item",
+      title: "Colour",
+      path: "/master/implement-master/implementcolour",
+    },
+    {
+      id: "createimplement",
+      type: "item",
+      title: "Create Implement",
+      path: "/master/implement-master/createimplement",
+    },
+    {
+      id: "implementwebsitevariantlist",
+      type: "item",
+      title: "Implement Website Variant",
+      path: "/master/implement-master/implementwebsitevariantList",
     },
   ],
 };

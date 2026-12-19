@@ -272,7 +272,7 @@ export const ImplementMediaDocumentSchema = Yup.object().shape({
   leftView: Yup.mixed().required("Left View image is required"),
   rightView: Yup.mixed().required("Right View image is required"),
   rearView: Yup.mixed().required("Rear View image is required"),
-  mainImplement: Yup.mixed().required("Main Implement image is required"),
+  mainEquipment: Yup.mixed().required("Main Implement image is required"),
   workingMechanism: Yup.mixed().required("Working Mechanism image is required"),
   controlPanel: Yup.mixed().required("Control Panel image is required"),
   serialNumberImage: Yup.mixed().required("Serial Number image is required"),

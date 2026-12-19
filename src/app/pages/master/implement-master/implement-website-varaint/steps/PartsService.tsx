@@ -21,7 +21,7 @@ import { toast } from "sonner";
 // ----------------------------------------------------------------------
 // ⚠️ Apne backend ke hisaab se yahin badlo
 // ----------------------------------------------------------------------
-const API_BASE = "/equipmentVariant";
+const API_BASE = "/vendoradmin/master/implement-website-variant";
 
 // ----------------------------------------------------------------------
 // Static Options
@@ -511,7 +511,7 @@ if (setCurrentStep) setCurrentStep(4)
         <Button
           type="button"
           className="min-w-28"
-          onClick={() => setCurrentStep?.((step ?? 4) - 1)}
+          onClick={() => setCurrentStep?.(2)}
         >
           Previous
         </Button>

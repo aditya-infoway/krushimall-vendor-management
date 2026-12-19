@@ -126,9 +126,9 @@ const ImplementWebsiteVariantForm = () => {
         setImplementVariantId(String(variant?.id ?? urlId));
 
         // Last saved step se resume karo
-        if (typeof variant?.currentStep === "number") {
-          setCurrentStep(variant.currentStep);
-        }
+        // if (typeof variant?.currentStep === "number") {
+        //   setCurrentStep(variant.currentStep);
+        // }
       } catch (error) {
         console.error("Failed to fetch Implement Website Variant:", error);
       } finally {

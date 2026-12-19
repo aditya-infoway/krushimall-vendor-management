@@ -22,7 +22,7 @@ import { Button } from "@/components/ui";
 // ⚠️ Apne backend ke hisaab se yahin badlo
 // ----------------------------------------------------------------------
 const API = {
-  base: "/equipmentVariant", // GET /:id, PUT /:id/submit
+  base: "/vendoradmin/master/implement-website-variant",
 };
 
 // Step index (index.tsx ke steps array ke hisaab se)
@@ -117,7 +117,7 @@ export function PreviewSubmit({
     data?.leftView,
     data?.rightView,
     data?.rearView,
-    data?.mainImplement,
+   data?.mainEquipment,
     data?.workingMechanism,
     // data?.controlPanel,
     data?.serialNumberImage,

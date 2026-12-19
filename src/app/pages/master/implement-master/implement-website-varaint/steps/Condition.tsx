@@ -15,7 +15,7 @@ import { ImplementConditionSchema, ImplementConditionType } from "../schema";
 // ----------------------------------------------------------------------
 // ⚠️ Apne backend ke hisaab se yahin badlo
 // ----------------------------------------------------------------------
-const API_BASE = "/equipmentVariant"; // PUT `${API_BASE}/:id/save-step`
+const API_BASE = "/vendoradmin/master/implement-website-variant";
 
 // ----------------------------------------------------------------------
 // Static Options

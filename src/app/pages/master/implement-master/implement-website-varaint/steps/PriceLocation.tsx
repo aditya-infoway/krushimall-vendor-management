@@ -23,7 +23,7 @@ import {
 // ⚠️ Admin API base
 // ----------------------------------------------------------------------
 const API = {
-  base: "/equipmentVariant",
+  base: "/vendoradmin/master/implement-website-variant",
 };
 
 // Leaflet icon setup
