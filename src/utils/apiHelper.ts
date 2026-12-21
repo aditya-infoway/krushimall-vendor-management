@@ -57,22 +57,27 @@ export const getBaseUrl = () => {
 
 const apiHelper = {
   // Image URL helper
-  getImageUrl: (imagePath: string | null | undefined): string => {
-    if (!imagePath) return "";
+getImageUrl: (imagePath: string | null | undefined): string => {
+  if (!imagePath) return "";
 
-    // Full URL or base64
-    if (imagePath.startsWith("http") || imagePath.startsWith("data:")) {
-      return imagePath;
-    }
+  // 1. Full URL or base64
+  if (imagePath.startsWith("http") || imagePath.startsWith("data:")) {
+    return imagePath;
+  }
 
-    // Leading slash
-    if (imagePath.startsWith("/")) {
-      return `${getBaseUrl()}${imagePath}`;
-    }
+  // 2. Already starts with / (e.g. /uploads/xyz.jpg)
+  if (imagePath.startsWith("/")) {
+    return `${getBaseUrl()}${imagePath}`;
+  }
 
-    // Filename only
-    return `${getBaseUrl()}/uploads/${imagePath}`;
-  },
+  // 3. Already starts with uploads/ (your DB format!)
+  if (imagePath.startsWith("uploads/")) {
+    return `${getBaseUrl()}/${imagePath}`;
+  }
+
+  // 4. Filename only (e.g. xyz.jpg)
+  return `${getBaseUrl()}/uploads/${imagePath}`;
+},
 
   // GET
   get: async (url: string, params?: Record<string, any>) => {

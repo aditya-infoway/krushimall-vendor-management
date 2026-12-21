@@ -116,7 +116,7 @@ export default function WebsiteVariantList() {
 
   const getBrands = async () => {
     try {
-    const res = await apiHelper.get(`${API_BASE}/brand`);
+      const res = await apiHelper.get(`${API_BASE}/brand`);
       const data = res?.data || res;
 
       setBrands(

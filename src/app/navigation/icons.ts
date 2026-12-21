@@ -8,7 +8,8 @@ import {
   ClipboardDocumentListIcon,
   ShoppingCartIcon,
   ExclamationTriangleIcon,
-  ArrowLeftStartOnRectangleIcon
+  ArrowLeftStartOnRectangleIcon,
+  PaperAirplaneIcon,
 } from "@heroicons/react/24/outline";
 import { ElementType } from "react";
 import {
@@ -25,6 +26,7 @@ import {
   TbTransfer,
   TbBook2,
   TbReportMoney,
+    TbWorld,  
 } from "react-icons/tb";
 
 import DashboardsIcon from "@/assets/dualicons/dashboards.svg?react";
@@ -33,6 +35,7 @@ import SettingIcon from "@/assets/dualicons/setting.svg?react";
 
 export const navigationIcons: Record<string, ElementType> = {
   dashboards: DashboardsIcon,
+    web: TbWorld,  
     logout: ArrowLeftStartOnRectangleIcon,
   user: TbBriefcase,
   settings: SettingIcon,
@@ -42,6 +45,7 @@ export const navigationIcons: Record<string, ElementType> = {
   master: FolderIcon,
   variant: CubeIcon,
   leadbuilder: ChartBarIcon,
+  request: PaperAirplaneIcon,
   enquirysettings: TbCategory,
   item: ClipboardDocumentListIcon,
   accessories: WrenchScrewdriverIcon,
