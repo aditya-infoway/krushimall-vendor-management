@@ -4,10 +4,9 @@ export const vendor: NavigationTree = {
   id: "vendor",
   type: "root",
   title: "vendor",
-    path: "/vendor", 
+  path: "/vendor",
   icon: "follow",
   childs: [
-   
     {
       id: "vendor",
       type: "item",

@@ -8,7 +8,8 @@ import {
   ClipboardDocumentListIcon,
   ShoppingCartIcon,
   ExclamationTriangleIcon,
-  ArrowLeftStartOnRectangleIcon
+  ArrowLeftStartOnRectangleIcon,
+  PaperAirplaneIcon,
 } from "@heroicons/react/24/outline";
 import { ElementType } from "react";
 import {
@@ -44,6 +45,7 @@ export const navigationIcons: Record<string, ElementType> = {
   master: FolderIcon,
   variant: CubeIcon,
   leadbuilder: ChartBarIcon,
+  request: PaperAirplaneIcon,
   enquirysettings: TbCategory,
   item: ClipboardDocumentListIcon,
   accessories: WrenchScrewdriverIcon,

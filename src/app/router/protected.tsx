@@ -487,6 +487,20 @@ const protectedRoutes: RouteObject = {
         },
 
         {
+          path: "request",
+          children: [
+            {
+              path: "WebsiteVariantRequestsList", // ← now matches /request/WebsiteVariantRequestsList
+              lazy: async () => ({
+                Component: (
+                  await import("@/app/pages/request/WebsiteVariantRequestsList")
+                ).default,
+              }),
+            },
+          ],
+        },
+
+        {
           path: "purchase",
           children: [
             {

@@ -1151,28 +1151,28 @@ export default function Createvariant() {
                 </button>
 
                 {getPageNumbers(currentPage, totalPages).map((page, idx) =>
-  page === "..." ? (
-    <span
-      key={`ellipsis-${idx}`}
-      className="inline-flex size-8 items-center justify-center text-sm font-medium text-gray-400"
-    >
-      ...
-    </span>
-  ) : (
-    <button
-      key={page}
-      type="button"
-      onClick={() => setCurrentPage(page)}
-      className={`inline-flex size-8 items-center justify-center rounded-md text-sm font-medium transition-colors ${
-        page === currentPage
-          ? "bg-primary-500 text-white"
-          : "dark:hover:bg-dark-700 text-gray-600 hover:bg-gray-100 dark:text-gray-300"
-      }`}
-    >
-      {page}
-    </button>
-  ),
-)}
+                  page === "..." ? (
+                    <span
+                      key={`ellipsis-${idx}`}
+                      className="inline-flex size-8 items-center justify-center text-sm font-medium text-gray-400"
+                    >
+                      ...
+                    </span>
+                  ) : (
+                    <button
+                      key={page}
+                      type="button"
+                      onClick={() => setCurrentPage(page)}
+                      className={`inline-flex size-8 items-center justify-center rounded-md text-sm font-medium transition-colors ${
+                        page === currentPage
+                          ? "bg-primary-500 text-white"
+                          : "dark:hover:bg-dark-700 text-gray-600 hover:bg-gray-100 dark:text-gray-300"
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  ),
+                )}
 
                 <button
                   type="button"
@@ -1188,12 +1188,12 @@ export default function Createvariant() {
             </div>
 
             {/* Column 3: Stats Summary */}
-           <div className="order-3 flex min-w-0 items-center justify-center text-sm text-gray-500 select-none md:w-1/3 md:justify-end dark:text-gray-400">
-  <span className="truncate">
-    {totalItems === 0 ? 0 : indexOfFirstItem + 1} -{" "}
-    {Math.min(indexOfLastItem, totalItems)} of {totalItems} entries
-  </span>
-</div>
+            <div className="order-3 flex min-w-0 items-center justify-center text-sm text-gray-500 select-none md:w-1/3 md:justify-end dark:text-gray-400">
+              <span className="truncate">
+                {totalItems === 0 ? 0 : indexOfFirstItem + 1} -{" "}
+                {Math.min(indexOfLastItem, totalItems)} of {totalItems} entries
+              </span>
+            </div>
           </div>
         )}
       </div>

@@ -11,7 +11,7 @@ export const master: NavigationTree = {
     {
       id: "product-label",
       type: "title",
-      title: "Product",
+      title: "Spare Parts",
     },
     {
       id: "category",
@@ -75,14 +75,6 @@ export const master: NavigationTree = {
       title: "Colour",
       path: "/master/tractor/colour",
     },
-
-    // ───────── Variant ─────────
-    { id: "divider-variant", type: "divider" },
-    {
-      id: "variant-label",
-      type: "title",
-      title: "Variant",
-    },
     {
       id: "createvariant",
       type: "item",
@@ -95,12 +87,12 @@ export const master: NavigationTree = {
       title: "Website Variant",
       path: "/master/variant/website",
     },
-    {
-      id: "showroomvariant",
-      type: "item",
-      title: "Showroom Variant",
-      path: "/master/variant/showroom",
-    },
+    // {
+    //   id: "showroomvariant",
+    //   type: "item",
+    //   title: "Showroom Variant",
+    //   path: "/master/variant/showroom",
+    // },
 
     // ───────── Implement ─────────
     { id: "divider-implement", type: "divider" },
