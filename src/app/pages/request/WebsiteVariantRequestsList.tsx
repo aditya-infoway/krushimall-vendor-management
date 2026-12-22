@@ -6,6 +6,7 @@ import {
   MagnifyingGlassIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  EyeIcon,
 } from "@heroicons/react/24/outline";
 import { toast } from "sonner";
 import { Button } from "@/components/ui";
@@ -102,11 +103,11 @@ export default function WebsiteVariantRequestsList() {
       await apiHelper.patch(
         `/vendoradmin/website-variant-requests/${id}/toggle-status`,
       );
-      toast.success(
-        next === "ACTIVE"
-          ? "Approved — now live on website"
-          : "Set to pending — hidden from website",
-      );
+      if (next === "ACTIVE") {
+        toast.success("Approved — now live on website");
+      } else {
+        toast.error("Set to pending — hidden from website");
+      }
     } catch (e) {
       console.error(e);
       toast.error("Failed to update status");
@@ -172,7 +173,7 @@ export default function WebsiteVariantRequestsList() {
                 setStatusFilter(s);
                 setCurrentPage(1);
               }}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                 statusFilter === s
                   ? "bg-primary-500 text-white"
                   : "dark:hover:bg-dark-700 text-gray-600 hover:bg-gray-100 dark:text-gray-300"
@@ -222,6 +223,9 @@ export default function WebsiteVariantRequestsList() {
                 </Th>
                 <Th className="py-3.5 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
                   Status
+                </Th>
+                <Th className="py-3.5 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
+                  View
                 </Th>
                 <Th className="py-3.5 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
                   Created
@@ -298,6 +302,20 @@ export default function WebsiteVariantRequestsList() {
                         {item.status === "ACTIVE" ? "Live" : "Pending"}
                       </span>
                     </div>
+                  </Td>
+                  <Td className="py-4 text-center">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(
+                          `/request/WebsiteVariantRequestView/${item.id}`,
+                        )
+                      }
+                      className="dark:hover:bg-dark-600 inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100"
+                      title="View"
+                    >
+                      <EyeIcon className="size-5" />
+                    </button>
                   </Td>
                   <Td className="py-4 text-gray-500 dark:text-gray-400">
                     {new Date(item.createdAt).toLocaleDateString("en-IN")}

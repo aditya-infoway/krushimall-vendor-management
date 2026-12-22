@@ -497,6 +497,14 @@ const protectedRoutes: RouteObject = {
                 ).default,
               }),
             },
+             {
+              path: "WebsiteVariantRequestView/:id", 
+              lazy: async () => ({
+                Component: (
+                  await import("@/app/pages/request/WebsiteVariantRequestView")
+                ).default,
+              }),
+            },
           ],
         },
 

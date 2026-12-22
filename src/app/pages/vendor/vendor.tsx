@@ -4,23 +4,15 @@ import apiHelper from "@/utils/apiHelper";
 import {
   MagnifyingGlassIcon,
   FunnelIcon,
-  //   EllipsisHorizontalIcon,
   XMarkIcon,
-  //   CheckCircleIcon,
+  EyeIcon,
 } from "@heroicons/react/24/outline";
-// import {
-//   Menu,
-//   MenuButton,
-//   MenuItems,
-//   MenuItem,
-//   Transition,
-// } from "@headlessui/react";
-// import { Fragment } from "react";
 import { Table, THead, TBody, Tr, Th, Td } from "@/components/ui/Table";
 import { Button, Checkbox } from "@/components/ui";
 import { Listbox } from "@/components/shared/form/StyledListbox";
-// import { showSuccessToast, showErrorToast } from "@/utils/toast";
 import { toast } from "sonner";
+import SmartPagination from "@/components/shared/SmartPagination";
+
 type VendorStatus = "PENDING" | "ACTIVE";
 
 type Vendor = {
@@ -101,11 +93,17 @@ const VendorList = () => {
         status,
       });
 
-      toast.success(
-        status === "ACTIVE"
-          ? "Vendor activated successfully"
-          : "Vendor moved to pending successfully",
-      );
+      // toast.success(
+      //   status === "ACTIVE"
+      //     ? "Vendor activated successfully"
+      //     : "Vendor moved to pending successfully",
+      // );
+
+      if (status === "ACTIVE") {
+        toast.success("Vendor activated successfully");
+      } else {
+        toast.error("Vendor moved to pending successfully");
+      }
 
       getVendors();
     } catch (error: any) {
@@ -152,6 +150,12 @@ const VendorList = () => {
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = filteredData.slice(indexOfFirstItem, indexOfLastItem);
+
+  useEffect(() => {
+    if (currentPage > totalPages && totalPages > 0) {
+      setCurrentPage(totalPages);
+    }
+  }, [filteredData, currentPage, totalPages]);
 
   const isAllPageSelected =
     currentItems.length > 0 &&
@@ -342,17 +346,7 @@ const VendorList = () => {
                     <Td className="dark:text-dark-200 py-4 text-gray-600">
                       {item.city}, {item.state}
                     </Td>
-                    {/* <Td className="py-4">
-                      {item.isVerified ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-green-600 dark:text-green-400">
-                          <CheckCircleIcon className="size-4" /> Verified
-                        </span>
-                      ) : (
-                        <span className="text-xs font-medium text-gray-400">
-                          Not verified
-                        </span>
-                      )}
-                    </Td> */}
+
                     <Td className="py-4">
                       <span
                         className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[item.status]}`}
@@ -361,30 +355,43 @@ const VendorList = () => {
                       </span>
                     </Td>
                     <Td className="py-4 text-center">
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={item.status === "ACTIVE"}
-                        onClick={() =>
-                          handleStatusChange(
-                            item,
-                            item.status === "ACTIVE" ? "PENDING" : "ACTIVE",
-                          )
-                        }
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-                          item.status === "ACTIVE"
-                            ? "bg-primary-500"
-                            : "dark:bg-dark-500 bg-gray-300"
-                        }`}
-                      >
-                        <span
-                          className={`inline-block size-4 transform rounded-full bg-white shadow transition-transform ${
+                      <div className="flex items-center justify-center gap-3">
+                        <button
+                          type="button"
+                          title="View details"
+                          onClick={() => {
+                            setSelectedVendor(item);
+                            setShowDetails(true);
+                          }}
+                          className="dark:hover:bg-dark-600 inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100"
+                        >
+                          <EyeIcon className="size-5" />
+                        </button>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={item.status === "ACTIVE"}
+                          onClick={() =>
+                            handleStatusChange(
+                              item,
+                              item.status === "ACTIVE" ? "PENDING" : "ACTIVE",
+                            )
+                          }
+                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
                             item.status === "ACTIVE"
-                              ? "translate-x-6"
-                              : "translate-x-1"
+                              ? "bg-primary-500"
+                              : "dark:bg-dark-500 bg-gray-300"
                           }`}
-                        />
-                      </button>
+                        >
+                          <span
+                            className={`inline-block size-4 transform rounded-full bg-white shadow transition-transform ${
+                              item.status === "ACTIVE"
+                                ? "translate-x-6"
+                                : "translate-x-1"
+                            }`}
+                          />
+                        </button>
+                      </div>
                     </Td>
                   </Tr>
                 );
@@ -427,44 +434,11 @@ const VendorList = () => {
             </div>
 
             <div className="order-2 flex justify-center md:w-1/3">
-              <div className="dark:border-dark-700 dark:bg-dark-800 inline-flex items-center space-x-1 rounded-lg border border-gray-200 bg-white p-1 shadow-sm">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.max(prev - 1, 1))
-                  }
-                  disabled={currentPage === 1}
-                  className="dark:hover:bg-dark-700 inline-flex size-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 disabled:opacity-40 dark:text-gray-400"
-                >
-                  ‹
-                </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                  (page) => (
-                    <button
-                      key={page}
-                      type="button"
-                      onClick={() => setCurrentPage(page)}
-                      className={`inline-flex size-8 items-center justify-center rounded-md text-sm font-medium transition-colors ${
-                        page === currentPage
-                          ? "bg-primary-500 text-white"
-                          : "dark:hover:bg-dark-700 text-gray-600 hover:bg-gray-100 dark:text-gray-300"
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  ),
-                )}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-                  }
-                  disabled={currentPage === totalPages}
-                  className="dark:hover:bg-dark-700 inline-flex size-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 disabled:opacity-40 dark:text-gray-400"
-                >
-                  ›
-                </button>
-              </div>
+              <SmartPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+              />
             </div>
 
             <div className="order-3 flex items-center justify-center text-sm text-gray-500 select-none md:w-1/3 md:justify-end dark:text-gray-400">
@@ -479,102 +453,110 @@ const VendorList = () => {
 
       {/* Details View */}
       {showDetails && selectedVendor && (
-        <div className="dark:bg-dark-800 dark:border-dark-700 animate-in fade-in slide-in-from-bottom-4 rounded-xl border border-gray-200 bg-white p-6 shadow-lg">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-              Vendor Details - {selectedVendor.name}
-            </h3>
-            <button
-              onClick={() => setShowDetails(false)}
-              className="dark:hover:bg-dark-600 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-            >
-              <XMarkIcon className="size-5" />
-            </button>
-          </div>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setShowDetails(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="dark:bg-dark-800 dark:border-dark-700 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-gray-200 bg-white p-6 shadow-lg"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                Vendor Details - {selectedVendor.name}
+              </h3>
+              <button
+                onClick={() => setShowDetails(false)}
+                className="dark:hover:bg-dark-600 cursor-pointer rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              >
+                <XMarkIcon className="size-5" />
+              </button>
+            </div>
 
-          <div className="overflow-x-auto">
-            <Table hoverable className="w-full text-left">
-              <THead className="dark:bg-dark-700/60 dark:border-dark-600 border-b border-gray-200 bg-gray-100">
-                <Tr>
-                  <Th className="py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                    Field
-                  </Th>
-                  <Th className="py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                    Value
-                  </Th>
-                </Tr>
-              </THead>
-              <TBody className="dark:divide-dark-700 divide-y divide-gray-200">
-                <Tr>
-                  <Td className="py-3 font-medium">Vendor Type</Td>
-                  <Td className="py-3 capitalize">
-                    {selectedVendor.vendorType}
-                  </Td>
-                </Tr>
-                {selectedVendor.vehicleType && (
+            <div className="overflow-x-auto">
+              <Table hoverable className="w-full text-left">
+                <THead className="dark:bg-dark-700/60 dark:border-dark-600 border-b border-gray-200 bg-gray-100">
                   <Tr>
-                    <Td className="py-3 font-medium">Vehicle Type</Td>
+                    <Th className="py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
+                      Field
+                    </Th>
+                    <Th className="py-3 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
+                      Value
+                    </Th>
+                  </Tr>
+                </THead>
+                <TBody className="dark:divide-dark-700 divide-y divide-gray-200">
+                  <Tr>
+                    <Td className="py-3 font-medium">Vendor Type</Td>
                     <Td className="py-3 capitalize">
-                      {selectedVendor.vehicleType}
+                      {selectedVendor.vendorType}
                     </Td>
                   </Tr>
-                )}
-                <Tr>
-                  <Td className="py-3 font-medium">Name</Td>
-                  <Td className="py-3">{selectedVendor.name}</Td>
-                </Tr>
-                <Tr>
-                  <Td className="py-3 font-medium">Email</Td>
-                  <Td className="py-3">{selectedVendor.email}</Td>
-                </Tr>
-                <Tr>
-                  <Td className="py-3 font-medium">Number</Td>
-                  <Td className="py-3">{selectedVendor.number}</Td>
-                </Tr>
-                <Tr>
-                  <Td className="py-3 font-medium">Country</Td>
-                  <Td className="py-3">{selectedVendor.country}</Td>
-                </Tr>
-                <Tr>
-                  <Td className="py-3 font-medium">State</Td>
-                  <Td className="py-3">{selectedVendor.state}</Td>
-                </Tr>
-                <Tr>
-                  <Td className="py-3 font-medium">District</Td>
-                  <Td className="py-3">{selectedVendor.district}</Td>
-                </Tr>
-                <Tr>
-                  <Td className="py-3 font-medium">City</Td>
-                  <Td className="py-3">{selectedVendor.city}</Td>
-                </Tr>
-                <Tr>
-                  <Td className="py-3 font-medium">Address</Td>
-                  <Td className="py-3">{selectedVendor.address}</Td>
-                </Tr>
-                <Tr>
-                  <Td className="py-3 font-medium">Pincode</Td>
-                  <Td className="py-3">{selectedVendor.pincode}</Td>
-                </Tr>
-                <Tr>
-                  <Td className="py-3 font-medium">Verified</Td>
-                  <Td className="py-3">
-                    {selectedVendor.isVerified ? "Yes" : "No"}
-                  </Td>
-                </Tr>
-                <Tr>
-                  <Td className="py-3 font-medium">Status</Td>
-                  <Td className="py-3">{selectedVendor.status}</Td>
-                </Tr>
-                <Tr>
-                  <Td className="py-3 font-medium">Registered On</Td>
-                  <Td className="py-3">
-                    {new Date(selectedVendor.createdAt).toLocaleDateString(
-                      "en-IN",
-                    )}
-                  </Td>
-                </Tr>
-              </TBody>
-            </Table>
+                  {selectedVendor.vehicleType && (
+                    <Tr>
+                      <Td className="py-3 font-medium">Vehicle Type</Td>
+                      <Td className="py-3 capitalize">
+                        {selectedVendor.vehicleType}
+                      </Td>
+                    </Tr>
+                  )}
+                  <Tr>
+                    <Td className="py-3 font-medium">Name</Td>
+                    <Td className="py-3">{selectedVendor.name}</Td>
+                  </Tr>
+                  <Tr>
+                    <Td className="py-3 font-medium">Email</Td>
+                    <Td className="py-3">{selectedVendor.email}</Td>
+                  </Tr>
+                  <Tr>
+                    <Td className="py-3 font-medium">Number</Td>
+                    <Td className="py-3">{selectedVendor.number}</Td>
+                  </Tr>
+                  <Tr>
+                    <Td className="py-3 font-medium">Country</Td>
+                    <Td className="py-3">{selectedVendor.country}</Td>
+                  </Tr>
+                  <Tr>
+                    <Td className="py-3 font-medium">State</Td>
+                    <Td className="py-3">{selectedVendor.state}</Td>
+                  </Tr>
+                  <Tr>
+                    <Td className="py-3 font-medium">District</Td>
+                    <Td className="py-3">{selectedVendor.district}</Td>
+                  </Tr>
+                  <Tr>
+                    <Td className="py-3 font-medium">City</Td>
+                    <Td className="py-3">{selectedVendor.city}</Td>
+                  </Tr>
+                  <Tr>
+                    <Td className="py-3 font-medium">Address</Td>
+                    <Td className="py-3">{selectedVendor.address}</Td>
+                  </Tr>
+                  <Tr>
+                    <Td className="py-3 font-medium">Pincode</Td>
+                    <Td className="py-3">{selectedVendor.pincode}</Td>
+                  </Tr>
+                  <Tr>
+                    <Td className="py-3 font-medium">Verified</Td>
+                    <Td className="py-3">
+                      {selectedVendor.isVerified ? "Yes" : "No"}
+                    </Td>
+                  </Tr>
+                  <Tr>
+                    <Td className="py-3 font-medium">Status</Td>
+                    <Td className="py-3">{selectedVendor.status}</Td>
+                  </Tr>
+                  <Tr>
+                    <Td className="py-3 font-medium">Registered On</Td>
+                    <Td className="py-3">
+                      {new Date(selectedVendor.createdAt).toLocaleDateString(
+                        "en-IN",
+                      )}
+                    </Td>
+                  </Tr>
+                </TBody>
+              </Table>
+            </div>
           </div>
         </div>
       )}
